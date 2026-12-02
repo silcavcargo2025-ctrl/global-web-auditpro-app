@@ -214,7 +214,10 @@ Reglas:
 
     if (!geminiRes.ok) {
       const errText = await geminiRes.text();
-      return res.status(502).json({ error: 'Error al consultar la API de IA gratuita.', details: errText });
+      console.error('Error Gemini API:', geminiRes.status, errText);
+      return res.status(502).json({
+        error: `Google respondió (${geminiRes.status}): ${errText}`
+      });
     }
 
     const geminiData = await geminiRes.json();
