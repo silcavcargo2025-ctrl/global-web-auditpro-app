@@ -1,190 +1,150 @@
-require('dotenv').config();
 const express = require('express');
-const cheerio = require('cheerio');
 const path = require('path');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 10000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Limite básico en memoria para proteger tu cuota gratuita (10 auditorías por hora por IP)
-const rateLimitMap = new Map();
-function checkRateLimit(ip) {
-  const now = Date.now();
-  const windowMs = 60 * 60 * 1000;
-  const record = rateLimitMap.get(ip) || { count: 0, start: now };
-  if (now - record.start > windowMs) {
-    record.count = 1;
-    record.start = now;
-  } else {
-    record.count += 1;
-  }
-  rateLimitMap.set(ip, record);
-  return record.count <= 10;
-}
+// Caché simple en memoria (24h) para ahorrar cuota de API gratuita
+const auditCache = new Map();
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
-// Normaliza y valida URL pública
-function normalizeUrl(inputUrl) {
-  let urlStr = inputUrl.trim();
-  if (!/^https?:\/\//i.test(urlStr)) {
-    urlStr = 'https://' + urlStr;
-  }
-  const parsed = new URL(urlStr);
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new Error('Protocolo no permitido');
-  }
-  return parsed.toString();
-}
-
-// Extrae señales HTML de la página
-async function scrapePageSignals(targetUrl) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
-
-  try {
-    const res = await fetch(targetUrl, {
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; GlobalWebAuditProBot/1.2)'
-      }
-    });
-    clearTimeout(timeout);
-
+function normalizeUrl(input) {
+  let raw = (input || '').trim();
+  if (!raw) return '';
+  if (!/^https?:\/\//i.test(raw)) {
+    raw = `https://${raw}`; } const parsed = new URL(raw); return parsed.toString(); }  function extractSignalsFromHtml(html, url) { const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i); const title = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';  const descMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([\s\S]*?)["'][^>]*>/i) \vert{}\vert{} html.match(/<meta[^>]*content=["']([\s\S]*?)["'][^>]*name=["']description["'][^>]*>/i); const metaDescription = descMatch ? descMatch[1].replace(/\s+/g, ' ').trim() : '';  const langMatch = html.match(/<html[^>]*lang=["']([^"']+)["'][^>]*>/i); const lang = langMatch ? langMatch[1].trim() : '';  const hasViewport = /<meta[^>]*name=["']viewport["']/i.test(html); const hasCanonical = /<link[^>]*rel=["']canonical["']/i.test(html); const hasJsonLd = /<script[^>]*type=["']application\/ld\+json["']/i.test(html);  const h1Matches = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() ); const h2Matches = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() );  const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)]; const totalImages = imgTags.length; const imagesWithAlt = imgTags.filter((m) => /\balt=["'][^"']*["']/i.test(m[0])).length;  const ctaMatches = [ ...html.matchAll( /<(?:a\vert{}button)[^>]*>([\s\S]*?)<\/(?:a\vert{}button)>/gi ), ] .map((m) => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) .filter((txt) => /(cotiz\vert{}compra\vert{}reser\vert{}agend\vert{}contact\vert{}prueba\vert{}empiez\vert{}solic\vert{}descarg\vert{}suscr\vert{}ver más\vert{}mas info\vert{}más info\vert{}whatsapp\vert{}comprar\vert{}get started\vert{}book\vert{}quote\vert{}sign up)/i.test( txt ) ) .slice(0, 8);  const bodyText = html .replace(/<script[\s\S]*?<\/script>/gi, ' ') .replace(/<style[\s\S]*?<\/style>/gi, ' ') .replace(/<[^>]+>/g, ' ') .replace(/\s+/g, ' ') .trim();  const wordCount = bodyText ? bodyText.split(' ').length : 0;  return { url, https: url.startsWith('https://'), title, metaDescription, lang, hasViewport, hasCanonical, hasJsonLd, h1Count: h1Matches.length, h1Samples: h1Matches.slice(0, 4), h2Count: h2Matches.length, h2Samples: h2Matches.slice(0, 6), totalImages, imagesWithAlt, ctaSamples: ctaMatches, wordCount, textExcerpt: bodyText.slice(0, 1800), }; }  async function fetchPageSignals(url) { const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 9000); try { const res = await fetch(url, { signal: controller.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GlobalWebAuditProBot/1.2; +https://global-web-auditpro-app.onrender.com)', Accept: 'text/html,application/xhtml+xml', }, }); if (!res.ok) { return { url, reachable: false, httpStatus: res.status, error: `HTTP ${res.status}`,
+      };
+    }
     const html = await res.text();
-    const $ = cheerio.load(html);
-
-    $('script, style, noscript, svg').remove();
-
-    const title = $('title').text().trim();
-    const metaDescription = $('meta[name="description"]').attr('content') || '';
-    const canonical = $('link[rel="canonical"]').attr('href') || '';
-    const lang = $('html').attr('lang') || '';
-    const viewport = $('meta[name="viewport"]').attr('content') || '';
-
-    const h1 = $('h1').map((_, el) => $(el).text().trim()).get().slice(0, 5);
-    const h2 = $('h2').map((_, el) => $(el).text().trim()).get().slice(0, 10);
-    const ctas = $('a, button')
-      .map((_, el) => $(el).text().trim().replace(/\s+/g, ' '))
-      .get()
-      .filter(t => t.length > 2 && t.length < 60)
-      .slice(0, 25);
-
-    const imagesTotal = $('img').length;
-    const imagesWithoutAlt = $('img').filter((_, el) => !$(el).attr('alt')).length;
-    const formsCount = $('form').length;
-    const hasSchema = $('script[type="application/ld+json"]').length > 0;
-
-    const bodyText = $('body').text().replace(/\s+/g, ' ').trim().slice(0, 6500);
-
     return {
-      statusCode: res.status,
-      https: targetUrl.startsWith('https://'),
-      lang,
-      title,
-      metaDescription,
-      canonical,
-      viewport,
-      h1,
-      h2,
-      ctas,
-      imagesTotal,
-      imagesWithoutAlt,
-      formsCount,
-      hasSchema,
-      bodyTextSample: bodyText
+      reachable: true,
+      httpStatus: res.status,
+      ...extractSignalsFromHtml(html, url),
     };
   } catch (err) {
+    return {
+      url,
+      reachable: false,
+      error: err.name === 'AbortError' ? 'Tiempo de espera agotado' : err.message,
+    };
+  } finally {
     clearTimeout(timeout);
-    throw new Error(`No se pudo acceder a la URL: ${err.message}`);
   }
 }
 
 app.post('/api/audit', async (req, res) => {
   try {
     if (!GEMINI_API_KEY) {
-      return res.status(500).json({ error: 'Falta configurar GEMINI_API_KEY en el servidor.' });
+      return res.status(500).json({
+        error: 'Falta configurar GEMINI_API_KEY en las variables de entorno de Render.',
+      });
     }
 
-    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
-    if (!checkRateLimit(clientIp)) {
-      return res.status(429).json({ error: 'Límite gratuito alcanzado (máx. 10 auditorías por hora). Intenta más tarde.' });
+    const normalizedMainUrl = normalizeUrl(req.body.url);
+    if (!normalizedMainUrl) {
+      return res.status(400).json({ error: 'Ingresa una URL válida para analizar.' });
     }
 
-    const { url, sector = 'General / No especificado' } = req.body;
-    if (!url) {
-      return res.status(400).json({ error: 'Por favor ingresa una URL válida.' });
+    const sector = (req.body.sector || 'General / Automático').trim();
+    const rawCompetitors = Array.isArray(req.body.competitors)
+      ? req.body.competitors.map(normalizeUrl).filter(Boolean).slice(0, 2)
+      : [];
+
+    const cacheKey = `${normalizedMainUrl}|${sector}|${rawCompetitors.join(',')}`;
+    const cached = auditCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      return res.json({ ...cached.data, fromCache: true });
     }
 
-    const normalizedUrl = normalizeUrl(url);
-    const signals = await scrapePageSignals(normalizedUrl);
+    const [mainSignals, ...competitorSignals] = await Promise.all([
+      fetchPageSignals(normalizedMainUrl),
+      ...rawCompetitors.map((cUrl) => fetchPageSignals(cUrl)),
+    ]);
 
-    const systemInstruction = `
-Eres GLOBAL WEB AUDIT PRO (v1.2.0), consultor internacional experto en auditoría web.
-Analiza las señales públicas extraídas de una página web y evalúa las 11 dimensiones oficiales con rigor técnico, sin inventar métricas privadas ni prometer resultados.
+    const prompt = `
+Eres un consultor senior en estrategia digital, UX, CRO, SEO técnico, visibilidad en motores de IA (AEO/GEO) e inteligencia competitiva.
+Evalúa el sitio web principal bajo la metodología GLOBAL WEB AUDIT PRO (11 dimensiones ponderadas de 0 a 100), incluyendo:
+1) Búsqueda y análisis de competencia cercana escalada de lo MICRO a lo MACRO.
+2) KPIs accionables para toma de decisiones frente a competencia y mercado.
+3) Plan priorizado de mejoras.
 
-Pesos oficiales exactos (suman 100):
-1. Estrategia, propuesta de valor y posicionamiento (peso: 8)
-2. Diseño e identidad visual (peso: 8)
-3. UX, arquitectura y navegación (peso: 10)
-4. Rendimiento y calidad técnica (peso: 10)
-5. SEO tradicional y visibilidad orgánica (peso: 10)
-6. Conversión y eficacia comercial (peso: 14)
-7. Contenido y comunicación (peso: 6)
-8. Confianza, reputación y transparencia (peso: 6)
-9. Móvil y accesibilidad (peso: 10)
-10. Analítica, privacidad e internacionalización (peso: 6)
-11. Visibilidad en búsquedas y respuestas de IA - AI Search / AEO / GEO (peso: 12)
+Reglas estrictas:
+- Responde ÚNICAMENTE en español y en formato JSON válido (sin markdown ni bloques \`\`\`).
+- No inventes métricas privadas de tráfico o ingresos exactos; marca claramente cualquier estimación estratégica como estimación cualitativa basada en señales visibles y conocimiento de mercado.
+- Para la competencia cercana, sugiere y clasifica actores reales y plausibles en tres niveles:
+  * "micro": competencia directa muy cercana (mismo nicho/oferta y ubicación/mercado o segmento similar).
+  * "meso": competencia regional o alternativa de solución (mismo país/región o enfoque similar).
+  * "macro": referentes líderes de la industria/mercado (benchmarks de alto estándar).
+- Si el usuario ya envió URLs competidoras en "competitorSignals", evalúalas también frente al sitio principal.
 
-Reglas:
-- Puntúa cada dimensión de 0 a 10 según evidencia real observada en los datos extraídos.
-- Calcula points = (score / 10) * weight.
-- Devuelve ÚNICAMENTE un JSON válido con la estructura solicitada.
+Devuelve exactamente esta estructura JSON:
+{
+  "globalWebScore": 0,
+  "resumenEjecutivo": "string",
+  "perfilDetectado": {
+    "nicho": "string",
+    "mercadoGeografico": "string",
+    "propuestaValorDetectada": "string"
+  },
+  "kpisDecision": {
+    "brechaVsCompetencia": "string",
+    "croReadinessScore": 0,
+    "aiVisibilityScore": 0,
+    "higieneTecnicaScore": 0,
+    "ventajaCompetitivaPrincipal": "string",
+    "riesgoComercialPrincipal": "string"
+  },
+  "competenciaCercana": {
+    "micro": [
+      { "nombre": "string", "url": "https://...", "motivoCercania": "string", "fortalezaObservada": "string" }
+    ],
+    "meso": [
+      { "nombre": "string", "url": "https://...", "motivoCercania": "string", "fortalezaObservada": "string" }
+    ],
+    "macro": [
+      { "nombre": "string", "url": "https://...", "motivoCercania": "string", "benchmarkAImitar": "string" }
+    ],
+    "comparativaDirecta": [
+      {
+        "sitio": "string",
+        "nivel": "Principal | Micro | Meso | Macro",
+        "scoreEstimado": 0,
+        "fortalezaClave": "string",
+        "brechaFrenteAPrincipal": "string"
+      }
+    ]
+  },
+  "dimensiones": [
+    {
+      "nombre": "string",
+      "peso": "string",
+      "puntaje": 0,
+      "vsCompetencia": "string",
+      "hallazgo": "string",
+      "accionRecomendada": "string"
+    }
+  ],
+  "matrizPrioridad": [
+    {
+      "mejora": "string",
+      "cuadrante": "Quick Win | Proyecto Clave | Optimización Continua",
+      "impacto": "Alto | Medio",
+      "esfuerzo": "Bajo | Medio | Alto",
+      "horizonte": "30 días | 60 días | 90 días"
+    }
+  ]
+}
+
+Datos de entrada:
+- URL principal: ${normalizedMainUrl}
+- Sector indicado: ${sector}
+- Señales de URL principal: ${JSON.stringify(mainSignals)}
+- Señales de competidoras enviadas por el usuario: ${JSON.stringify(competitorSignals)}
 `;
-
-    const responseSchema = {
-      type: "OBJECT",
-      properties: {
-        siteName: { type: "STRING" },
-        businessModel: { type: "STRING" },
-        executiveSummary: { type: "STRING" },
-        totalScore: { type: "NUMBER" },
-        level: { type: "STRING" },
-        dimensions: {
-          type: "ARRAY",
-          items: {
-            type: "OBJECT",
-            properties: {
-              id: { type: "INTEGER" },
-              name: { type: "STRING" },
-              weight: { type: "NUMBER" },
-              score: { type: "NUMBER" },
-              points: { type: "NUMBER" },
-              evidenceType: { type: "STRING" },
-              finding: { type: "STRING" },
-              recommendation: { type: "STRING" }
-            },
-            required: ["id", "name", "weight", "score", "points", "evidenceType", "finding", "recommendation"]
-          }
-        },
-        topPriorities: {
-          type: "ARRAY",
-          items: { type: "STRING" }
-        },
-        actionPlan30_60_90: {
-          type: "OBJECT",
-          properties: {
-            days30: { type: "STRING" },
-            days60: { type: "STRING" },
-            days90: { type: "STRING" }
-          },
-          required: ["days30", "days60", "days90"]
-        }
-      },
-      required: ["siteName", "businessModel", "executiveSummary", "totalScore", "level", "dimensions", "topPriorities", "actionPlan30_60_90"]
-    };
 
     const geminiRes = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`,
@@ -192,23 +152,12 @@ Reglas:
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                {
-                  text: `Audita esta URL: ${normalizedUrl}\nSector indicado: ${sector}\nSeñales HTML extraídas:\n${JSON.stringify(signals, null, 2)}`
-                }
-              ]
-            }
-          ],
+          contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
-            temperature: 0.2,
-            responseMimeType: "application/json",
-            responseSchema
-          }
-        })
+            temperature: 0.35,
+            responseMimeType: 'application/json',
+          },
+        }),
       }
     );
 
@@ -216,37 +165,56 @@ Reglas:
       const errText = await geminiRes.text();
       console.error('Error Gemini API:', geminiRes.status, errText);
       return res.status(502).json({
-        error: `Google respondió (${geminiRes.status}): ${errText}`
+        error: `Google respondió (${geminiRes.status}): ${errText}`,
       });
     }
 
     const geminiData = await geminiRes.json();
-    const rawJson = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
-    const auditReport = JSON.parse(rawJson);
+    const rawText =
+      geminiData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
-    // Recalcular suma exacta por seguridad matemática
-    let sum = 0;
-    auditReport.dimensions.forEach(d => {
-      d.points = Number(((d.score / 10) * d.weight).toFixed(2));
-      sum += d.points;
-    });
-    auditReport.totalScore = Number(sum.toFixed(1));
+    let parsed;
+    try {
+      const cleaned = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      parsed = JSON.parse(cleaned);
+    } catch (parseErr) {
+      return res.status(500).json({
+        error: 'La IA devolvió un formato no estructurado. Intenta analizar nuevamente.',
+      });
+    }
 
-    res.json({
-      url: normalizedUrl,
-      auditedAt: new Date().toISOString(),
+    const payload = {
+      url: normalizedMainUrl,
+      sector,
+      generatedAt: new Date().toISOString(),
       signalsSummary: {
-        title: signals.title,
-        h1Count: signals.h1.length,
-        imagesTotal: signals.imagesTotal,
-        imagesWithoutAlt: signals.imagesWithoutAlt,
-        hasSchema: signals.hasSchema
+        https: Boolean(mainSignals.https),
+        title: mainSignals.title || 'No detectado',
+        h1Count: mainSignals.h1Count ?? 0,
+        totalImages: mainSignals.totalImages ?? 0,
+        imagesWithAlt: mainSignals.imagesWithAlt ?? 0,
+        hasJsonLd: Boolean(mainSignals.hasJsonLd),
+        wordCount: mainSignals.wordCount ?? 0,
       },
-      report: auditReport
+      audit: parsed,
+    };
+
+    auditCache.set(cacheKey, { timestamp: Date.now(), data: payload });
+    return res.json(payload);
+  } catch (err) {
+    console.error('Error en /api/audit:', err);
+    return res.status(500).json({
+      error: 'Error interno al procesar la auditoría.',
     });
-  } catch (error) {
-    res.status(500).json({ error: error.message || 'Error interno en la auditoría.' });
   }
+});
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => {

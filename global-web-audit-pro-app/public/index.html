@@ -3,110 +3,329 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GLOBAL WEB AUDIT PRO — Auditoría Web con IA</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>GLOBAL WEB AUDIT PRO — Auditoría Web y Competitiva</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-2: #131d33;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.15;
+    }
+    .subtitle {
+      color: var(--muted);
+      max-width: 760px;
+      margin: 0 0 28px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+    .comp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #090e1a;
+      color: var(--text);
+      font-size: 14px;
+    }
+    button {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    .error-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 14px;
+    }
+    .progress-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      font-size: 14px;
+    }
+    .hidden { display: none; }
+    .score-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .score-num {
+      font-size: 46px;
+      font-weight: 800;
+      color: #a5b4fc;
+      line-height: 1;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .kpi-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 700; margin: 4px 0; }
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .level-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .level-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      margin-bottom: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .dim-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .dim-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 780px) {
+      .form-grid, .comp-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; color: #111; }
+      .panel, .kpi-card, .level-card, .dim-card {
+        background: #fff;
+        color: #111;
+        border-color: #cbd5e1;
+      }
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-5xl mx-auto px-4 py-10">
-    <!-- Cabecera -->
-    <header class="text-center mb-10">
-      <span class="inline-block px-3 py-1 text-xs font-semibold tracking-wider uppercase bg-indigo-500/20 text-indigo-300 rounded-full border border-indigo-500/30 mb-3">
-        GLOBAL WEB AUDIT PRO v1.2
-      </span>
-      <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
-        Auditoría Web Profesional en Segundos
-      </h1>
-      <p class="text-slate-400 max-w-2xl mx-auto">
-        Ingresa cualquier dirección web y obtén su <strong class="text-slate-200">GLOBAL WEB SCORE (0–100)</strong> evaluado en 11 dimensiones de estrategia, UX, SEO, conversión y visibilidad en IA.
-      </p>
-    </header>
+<body>
+  <div class="container">
+    <span class="badge">GLOBAL WEB AUDIT PRO V1.2</span>
+    <h1>Auditoría Web y Competitiva en Segundos</h1>
+    <p class="subtitle">
+      Evalúa cualquier URL en 11 dimensiones, detecta competencia cercana de lo micro a lo macro
+      y genera KPIs accionables para decisiones frente a competencia y mercado.
+    </p>
 
-    <!-- Formulario de análisis -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl mb-8">
-      <form id="auditForm" class="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div class="md:col-span-6">
-          <label class="block text-xs font-medium text-slate-400 mb-1">URL del sitio web</label>
-          <input
-            type="text"
-            id="urlInput"
-            placeholder="https://ejemplo.com"
-            required
-            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-indigo-500"
-          />
+    <form id="auditForm" class="panel no-print">
+      <div class="form-grid">
+        <div>
+          <label for="urlInput">URL del sitio web a auditar</label>
+          <input id="urlInput" type="text" placeholder="[https://ejemplo.com](https://ejemplo.com)" required />
         </div>
-        <div class="md:col-span-3">
-          <label class="block text-xs font-medium text-slate-400 mb-1">Sector (opcional)</label>
-          <select id="sectorInput" class="w-full px-3 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
-            <option value="General">General / Automático</option>
-            <option value="E-commerce y retail">E-commerce y retail</option>
-            <option value="Logística, importación y exportación">Logística y comercio exterior</option>
-            <option value="B2B, industria y distribución">B2B e industria</option>
-            <option value="Servicios profesionales">Servicios profesionales</option>
-            <option value="SaaS y tecnología">SaaS y tecnología</option>
-            <option value="Turismo y gastronomía">Turismo y gastronomía</option>
-            <option value="Salud y bienestar">Salud y bienestar</option>
+        <div>
+          <label for="sectorInput">Sector (opcional)</label>
+          <select id="sectorInput">
+            <option value="General / Automático">General / Automático</option>
+            <option value="E-commerce / Retail">E-commerce / Retail</option>
+            <option value="Salud / Estética / Bienestar">Salud / Estética / Bienestar</option>
+            <option value="Logística / Comercio Exterior">Logística / Comercio Exterior</option>
+            <option value="Servicios B2B / Consultoría">Servicios B2B / Consultoría</option>
+            <option value="Alimentos / Bebidas / Specialty">Alimentos / Bebidas / Specialty</option>
           </select>
         </div>
-        <div class="md:col-span-3 flex items-end">
-          <button
-            type="submit"
-            id="submitBtn"
-            class="w-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-white transition cursor-pointer"
-          >
-            Analizar Web
-          </button>
+        <button id="submitBtn" type="submit">Analizar Web</button>
+      </div>
+
+      <div class="comp-grid">
+        <div>
+          <label for="comp1Input">Competidor directo opcional #1 (URL)</label>
+          <input id="comp1Input" type="text" placeholder="Si lo dejas vacío, se sugiere automáticamente" />
         </div>
-      </form>
-
-      <!-- Estado de carga o error -->
-      <div id="statusBox" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
-    </section>
-
-    <!-- Resultados -->
-    <main id="resultsContainer" class="hidden space-y-8">
-      <!-- Resumen y Score Global -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-        <div class="text-center md:border-r md:border-slate-800 pr-0 md:pr-6">
-          <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">GLOBAL WEB SCORE</p>
-          <div id="totalScore" class="text-5xl font-extrabold text-indigo-400">0</div>
-          <span id="scoreLevel" class="inline-block mt-2 px-3 py-1 text-xs font-semibold rounded-full bg-slate-800 text-slate-200">
-            -
-          </span>
+        <div>
+          <label for="comp2Input">Competidor / referente opcional #2 (URL)</label>
+          <input id="comp2Input" type="text" placeholder="Si lo dejas vacío, se sugiere automáticamente" />
         </div>
-        <div class="md:col-span-2 space-y-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 id="siteName" class="text-xl font-bold text-white">Sitio</h2>
-            <span id="businessModel" class="text-xs px-2.5 py-0.5 rounded bg-slate-800 text-slate-300">Modelo</span>
-          </div>
-          <p id="executiveSummary" class="text-sm text-slate-300 leading-relaxed"></p>
-        </div>
-      </section>
+      </div>
 
-      <!-- Las 11 dimensiones -->
-      <section>
-        <h3 class="text-lg font-bold text-white mb-4">Desglose por las 11 Dimensiones</h3>
-        <div id="dimensionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </section>
+      <div id="progressBox" class="progress-box hidden"></div>
+      <div id="errorBox" class="error-box hidden"></div>
+    </form>
 
-      <!-- Plan 30 / 60 / 90 días -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-        <h3 class="text-lg font-bold text-white mb-4">Plan de Acción Recomendado (30 / 60 / 90 días)</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <span class="text-xs font-bold text-rose-400 uppercase">0–30 Días (Prioridad Alta)</span>
-            <p id="plan30" class="text-slate-300 mt-2"></p>
+    <div id="resultsSection" class="hidden">
+      <div class="panel">
+        <div class="score-header">
+          <div>
+            <div id="auditedMeta" style="font-size:13px;color:var(--muted);"></div>
+            <h2 id="auditedUrlTitle" style="margin:4px 0 8px;"></h2>
+            <p id="executiveSummary" style="margin:0;color:var(--muted);"></p>
           </div>
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <span class="text-xs font-bold text-amber-400 uppercase">31–60 Días (Optimización)</span>
-            <p id="plan60" class="text-slate-300 mt-2"></p>
-          </div>
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <span class="text-xs font-bold text-emerald-400 uppercase">61–90 Días (Crecimiento)</span>
-            <p id="plan90" class="text-slate-300 mt-2"></p>
+          <div style="text-align:right;">
+            <div class="kpi-label">GLOBAL WEB SCORE</div>
+            <div id="globalScore" class="score-num">--</div>
           </div>
         </div>
-      </section>
-    </main>
+        <div class="toolbar no-print" style="margin-top:16px;">
+          <button id="downloadMdBtn" type="button" class="secondary">Descargar reporte (.MD)</button>
+          <button id="printPdfBtn" type="button" class="secondary">Imprimir / Guardar PDF</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0;">KPIs para Toma de Decisiones</h3>
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div style="margin-top:14px;font-size:14px;color:var(--muted);" id="decisionNotes"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0;">Competencia Cercana: De lo Micro a lo Macro</h3>
+        <div id="levelsGrid" class="levels-grid"></div>
+        <h4 style="margin:20px 0 10px;">Tabla Comparativa Frente a la Competencia</h4>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Sitio / Competidor</th>
+                <th>Nivel</th>
+                <th>Score</th>
+                <th>Fortaleza Clave</th>
+                <th>Brecha vs. Principal</th>
+              </tr>
+            </thead>
+            <tbody id="compTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0;">Diagnóstico por Dimensiones</h3>
+        <div id="dimensionsGrid" class="dim-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0;">Matriz de Prioridad y Plan de Acción</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Mejora</th>
+                <th>Cuadrante</th>
+                <th>Impacto</th>
+                <th>Esfuerzo</th>
+                <th>Horizonte</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="/app.js"></script>
