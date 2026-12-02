@@ -265,9 +265,45 @@ Datos de entrada:
       const cleaned = rawText
         .replace(/^```json\s*/i, '')
         .replace(/^```\s*/i, '')
-        .replace(/\s*```\$/i, '')
+        .replace(/\s*```$/i, '')
         .trim();
       parsed = JSON.parse(cleaned);
     } catch (parseErr) {
       return res.status(500).json({
-        error: 'La IA devolvió un formato no estruct
+        error: 'La IA devolvió un formato no estructurado. Intenta analizar nuevamente.',
+      });
+    }
+
+    const payload = {
+      url: normalizedMainUrl,
+      sector,
+      generatedAt: new Date().toISOString(),
+      signalsSummary: {
+        https: Boolean(mainSignals.https),
+        title: mainSignals.title || 'No detectado',
+        h1Count: mainSignals.h1Count ?? 0,
+        totalImages: mainSignals.totalImages ?? 0,
+        imagesWithAlt: mainSignals.imagesWithAlt ?? 0,
+        hasJsonLd: Boolean(mainSignals.hasJsonLd),
+        wordCount: mainSignals.wordCount ?? 0,
+      },
+      audit: parsed,
+    };
+
+    auditCache.set(cacheKey, { timestamp: Date.now(), data: payload });
+    return res.json(payload);
+  } catch (err) {
+    console.error('Error en /api/audit:', err);
+    return res.status(500).json({
+      error: 'Error interno al procesar la auditoría.',
+    });
+  }
+});
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.listen(PORT, () => {
+  console.log(`GLOBAL WEB AUDIT PRO ejecutándose en http://localhost:${PORT}`);
+});
