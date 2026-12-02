@@ -13,9 +13,9 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #6366f1;
-      --accent-2: #22c55e;
+      --good: #22c55e;
       --warn: #f59e0b;
-      --danger: #ef4444;
+      --bad: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,7 +26,7 @@
       line-height: 1.5;
     }
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 32px 20px 64px;
     }
@@ -39,18 +39,9 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.04em;
     }
-    h1 {
-      margin: 14px 0 8px;
-      font-size: clamp(28px, 4vw, 42px);
-      line-height: 1.15;
-    }
-    .subtitle {
-      color: var(--muted);
-      max-width: 760px;
-      margin: 0 0 28px;
-    }
+    h1 { margin: 14px 0 8px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
+    .subtitle { color: var(--muted); max-width: 780px; margin: 0 0 26px; }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -70,12 +61,7 @@
       gap: 14px;
       margin-top: 14px;
     }
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     input, select {
       width: 100%;
       padding: 12px 14px;
@@ -94,33 +80,25 @@
       font-weight: 600;
       font-size: 14px;
       cursor: pointer;
-      white-space: nowrap;
     }
-    button:hover { filter: brightness(1.08); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.secondary {
-      background: #1e293b;
-      border: 1px solid #334155;
-    }
-    .error-box {
+    button.secondary { background: #1e293b; border: 1px solid #334155; }
+    .hidden { display: none; }
+    .error-box, .progress-box {
       margin-top: 16px;
       padding: 14px 16px;
       border-radius: 10px;
+      font-size: 14px;
+    }
+    .error-box {
       background: rgba(239, 68, 68, 0.14);
       border: 1px solid rgba(239, 68, 68, 0.45);
       color: #fca5a5;
-      font-size: 14px;
     }
     .progress-box {
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: 10px;
       background: rgba(99, 102, 241, 0.12);
       border: 1px solid rgba(99, 102, 241, 0.35);
       color: #c7d2fe;
-      font-size: 14px;
     }
-    .hidden { display: none; }
     .score-header {
       display: flex;
       flex-wrap: wrap;
@@ -128,15 +106,10 @@
       align-items: center;
       gap: 16px;
     }
-    .score-num {
-      font-size: 46px;
-      font-weight: 800;
-      color: #a5b4fc;
-      line-height: 1;
-    }
+    .score-num { font-size: 46px; font-weight: 800; color: #a5b4fc; line-height: 1; }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
       margin-top: 14px;
     }
@@ -145,15 +118,43 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-val { font-size: 24px; font-weight: 700; margin: 4px 0; }
-    .levels-grid {
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 800; }
+    .kpi-desc { font-size: 13px; color: #cbd5e1; }
+    .kpi-fix {
+      font-size: 12px;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.09);
+      border-left: 3px solid var(--good);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #090e1a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .chart-row { margin-bottom: 12px; }
+    .chart-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .levels-grid, .dim-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 14px;
     }
-    .level-card {
+    .level-card, .dim-card {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -169,11 +170,14 @@
       color: #86efac;
       margin-bottom: 8px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
+    .point-improvement {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #293548;
+      font-size: 12px;
+      color: #93c5fd;
     }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td {
       text-align: left;
       padding: 10px 12px;
@@ -181,36 +185,11 @@
       vertical-align: top;
     }
     th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-    .dim-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 14px;
-    }
-    .dim-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .dim-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      font-weight: 700;
-    }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
-    @media (max-width: 780px) {
-      .form-grid, .comp-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 780px) { .form-grid, .comp-grid { grid-template-columns: 1fr; } }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; color: #111; }
-      .panel, .kpi-card, .level-card, .dim-card {
-        background: #fff;
-        color: #111;
-        border-color: #cbd5e1;
-      }
+      .panel, .kpi-card, .level-card, .dim-card { background: #fff; color: #111; border-color: #cbd5e1; }
     }
   </style>
 </head>
@@ -219,15 +198,15 @@
     <span class="badge">GLOBAL WEB AUDIT PRO V1.2</span>
     <h1>Auditoría Web y Competitiva en Segundos</h1>
     <p class="subtitle">
-      Evalúa cualquier URL en 11 dimensiones, detecta competencia cercana de lo micro a lo macro
-      y genera KPIs accionables para decisiones frente a competencia y mercado.
+      Diagnóstico en 11 dimensiones, competencia cercana de lo micro a lo macro, KPIs fáciles de interpretar,
+      gráficos comparativos y mejoras accionables en cada punto.
     </p>
 
     <form id="auditForm" class="panel no-print">
       <div class="form-grid">
         <div>
           <label for="urlInput">URL del sitio web a auditar</label>
-          <input id="urlInput" type="text" placeholder="[https://ejemplo.com](https://ejemplo.com)" required />
+          <input id="urlInput" type="text" placeholder="https://ejemplo.com" required />
         </div>
         <div>
           <label for="sectorInput">Sector (opcional)</label>
@@ -271,20 +250,25 @@
             <div id="globalScore" class="score-num">--</div>
           </div>
         </div>
-        <div class="toolbar no-print" style="margin-top:16px;">
+        <div class="no-print" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
           <button id="downloadMdBtn" type="button" class="secondary">Descargar reporte (.MD)</button>
           <button id="printPdfBtn" type="button" class="secondary">Imprimir / Guardar PDF</button>
         </div>
       </div>
 
       <div class="panel">
-        <h3 style="margin-top:0;">KPIs para Toma de Decisiones</h3>
+        <h3 style="margin-top:0;">KPIs para Toma de Decisiones (Qué Significan y Cómo Mejorarlos)</h3>
         <div id="kpiGrid" class="kpi-grid"></div>
-        <div style="margin-top:14px;font-size:14px;color:var(--muted);" id="decisionNotes"></div>
+        <div id="decisionNotes" style="margin-top:14px;font-size:14px;color:var(--muted);"></div>
       </div>
 
       <div class="panel">
-        <h3 style="margin-top:0;">Competencia Cercana: De lo Micro a lo Macro</h3>
+        <h3 style="margin-top:0;">Gráfico Comparativo de Puntajes Frente a la Competencia</h3>
+        <div id="compChart"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0;">Competencia Cercana: De lo Micro a lo Macro (y Qué Mejorar en Cada Nivel)</h3>
         <div id="levelsGrid" class="levels-grid"></div>
         <h4 style="margin:20px 0 10px;">Tabla Comparativa Frente a la Competencia</h4>
         <div style="overflow-x:auto;">
@@ -304,7 +288,7 @@
       </div>
 
       <div class="panel">
-        <h3 style="margin-top:0;">Diagnóstico por Dimensiones</h3>
+        <h3 style="margin-top:0;">Gráfico y Diagnóstico por Dimensión (con Mejora en Cada Punto)</h3>
         <div id="dimensionsGrid" class="dim-grid"></div>
       </div>
 

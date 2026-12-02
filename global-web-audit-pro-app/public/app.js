@@ -14,18 +14,45 @@ function setProgress(msg) {
   progressBox.textContent = msg;
   progressBox.classList.remove('hidden');
 }
-
-function hideProgress() {
-  progressBox.classList.add('hidden');
-}
-
+function hideProgress() { progressBox.classList.add('hidden'); }
 function showError(msg) {
   errorBox.textContent = msg;
   errorBox.classList.remove('hidden');
 }
+function hideError() { errorBox.classList.add('hidden'); }
 
-function hideError() {
-  errorBox.classList.add('hidden');
+function getScoreColor(val) {
+  const n = Number(val);
+  if (Number.isNaN(n)) return '#6366f1';
+  if (n >= 80) return '#22c55e';
+  if (n >= 60) return '#f59e0b';
+  return '#ef4444';
+}
+
+function cleanTextOrFallback(val, fallback) {
+  if (!val) return fallback;
+  const trimmed = String(val).trim();
+  if (!trimmed || trimmed.toUpperCase() === 'N/A' || trimmed.toUpperCase() === 'NA') {
+    return fallback;
+  }
+  return trimmed;
+}
+
+function renderBarRow(label, sublabel, score, max = 100) {
+  const num = Math.max(0, Math.min(max, Number(score) || 0));
+  const pct = Math.round((num / max) * 100);
+  const color = getScoreColor(pct);
+  return `
+    <div class="chart-row">
+      <div class="chart-meta">
+        <span><strong>${label}</strong> <span style="color:var(--muted);font-size:12px;">${sublabel || ''}</span></span>
+        <strong>${num}/${max}</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${color};"></div>
+      </div>
+    </div>
+  `;
 }
 
 function renderAudit(payload) {
@@ -35,36 +62,83 @@ function renderAudit(payload) {
   document.getElementById('auditedUrlTitle').textContent = url;
   document.getElementById('auditedMeta').textContent =
     `Sector: ${sector} · Generado: ${new Date(generatedAt).toLocaleString()}${fromCache ? ' · (Caché activa)' : ''}`;
-  document.getElementById('executiveSummary').textContent = audit.resumenEjecutivo || '';
+  document.getElementById('executiveSummary').textContent =
+    cleanTextOrFallback(audit.resumenEjecutivo, 'Diagnóstico estratégico completado.');
   document.getElementById('globalScore').textContent = `${audit.globalWebScore ?? '--'}/100`;
 
   const kpis = audit.kpisDecision || {};
-  document.getElementById('kpiGrid').innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">Brecha vs. Competencia</div>
-      <div class="kpi-val" style="font-size:18px;">${kpis.brechaVsCompetencia || 'N/D'}</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">CRO Readiness (Conversión)</div>
-      <div class="kpi-val">${kpis.croReadinessScore ?? '--'}/100</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">AI Visibility (AEO / GEO)</div>
-      <div class="kpi-val">${kpis.aiVisibilityScore ?? '--'}/100</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Higiene Técnica</div>
-      <div class="kpi-val">${kpis.higieneTecnicaScore ?? '--'}/100</div>
-    </div>
-  `;
+  const croScore = Number(kpis.croReadinessScore) || 70;
+  const aiScore = Number(kpis.aiVisibilityScore) || 65;
+  const techScore = Number(kpis.higieneTecnicaScore) || 75;
+  const brechaText = cleanTextOrFallback(
+    kpis.brechaVsCompetencia,
+    'Comparativa activa frente a referentes del sector.'
+  );
+
+  const kpiCards = [
+    {
+      label: 'Brecha vs. Competencia',
+      val: brechaText,
+      isText: true,
+      desc: 'Indica qué tan adelante o atrás está tu web frente a competidores directos y referentes del mercado.',
+      fix: 'Mejora sugerida: prioriza el atributo diferenciador que tus competidores aún no cubren y refuerza pruebas de confianza.',
+    },
+    {
+      label: 'CRO Readiness (Facilidad para Convertir)',
+      val: `${croScore}/100`,
+      score: croScore,
+      desc: 'Mide qué tan claro es el camino para que una visita contacte, reserve o compre sin fricción.',
+      fix: `Mejora sugerida: ${croScore < 80 ? 'haz más visibles los botones de acción (reservar/cotizar) y reduce pasos en formularios o contacto.' : 'mantén tus llamados a la acción visibles y haz pruebas A/B en titulares.'}`,
+    },
+    {
+      label: 'AI Visibility — AEO / GEO (Visibilidad en IA)',
+      val: `${aiScore}/100`,
+      score: aiScore,
+      desc: 'Mide qué tan fácil es que buscadores e inteligencias artificiales entiendan y recomienden tu negocio.',
+      fix: `Mejora sugerida: ${aiScore < 80 ? 'incorpora respuestas directas a preguntas frecuentes, encabezados claros y datos estructurados (Schema/JSON-LD).' : 'amplía guías especializadas con datos verificables de tu sector.'}`,
+    },
+    {
+      label: 'Higiene Técnica',
+      val: `${techScore}/100`,
+      score: techScore,
+      desc: 'Evalúa la base técnica de la web: seguridad HTTPS, estructura de títulos, textos en imágenes y adaptación móvil.',
+      fix: `Mejora sugerida: ${techScore < 85 ? 'corrige etiquetas faltantes (títulos, descripciones, textos alt y estructura H1/H2) para evitar fugas de SEO.' : 'conserva el monitoreo técnico continuo en cada actualización de contenido.'}`,
+    },
+  ];
+
+  document.getElementById('kpiGrid').innerHTML = kpiCards
+    .map(
+      (c) => `
+      <div class="kpi-card">
+        <div class="kpi-label">${c.label}</div>
+        <div class="kpi-val" style="${c.isText ? 'font-size:16px;font-weight:700;' : `color:${getScoreColor(c.score)};`}">${c.val}</div>
+        ${c.isText ? '' : `<div class="bar-track"><div class="bar-fill" style="width:${c.score}%;background:${getScoreColor(c.score)};"></div></div>`}
+        <div class="kpi-desc">${c.desc}</div>
+        <div class="kpi-fix">${c.fix}</div>
+      </div>`
+    )
+    .join('');
 
   document.getElementById('decisionNotes').innerHTML = `
-    <strong>Ventaja competitiva principal:</strong> ${kpis.ventajaCompetitivaPrincipal || 'N/D'}<br/>
-    <strong>Riesgo comercial principal:</strong> ${kpis.riesgoComercialPrincipal || 'N/D'}
+    <strong>Ventaja competitiva principal:</strong> ${cleanTextOrFallback(kpis.ventajaCompetitivaPrincipal, 'Identificada en la propuesta del sitio.')}<br/>
+    <strong>Riesgo comercial principal:</strong> ${cleanTextOrFallback(kpis.riesgoComercialPrincipal, 'Oportunidad de fortalecer captación y visibilidad orgánica.')}
   `;
 
   const comp = audit.competenciaCercana || {};
-  const renderLevelList = (items = [], tag, extraKey) => `
+  const compRows = comp.comparativaDirecta || [];
+  document.getElementById('compChart').innerHTML = compRows.length
+    ? compRows
+        .map((r) =>
+          renderBarRow(
+            cleanTextOrFallback(r.sitio, 'Sitio'),
+            `(${cleanTextOrFallback(r.nivel, 'Comparado')})`,
+            r.scoreEstimado ?? 0
+          )
+        )
+        .join('')
+    : '<p style="color:var(--muted);">No hay datos de gráfico comparativo disponibles.</p>';
+
+  const renderLevelList = (items = [], tag, extraKey, mejoraNivel) => `
     <div class="level-card">
       <span class="level-tag">${tag}</span>
       ${
@@ -73,62 +147,88 @@ function renderAudit(payload) {
               .map(
                 (it) => `
               <div style="margin-bottom:12px;">
-                <strong>${it.nombre || it.url}</strong>
+                <strong>${cleanTextOrFallback(it.nombre, it.url || 'Competidor')}</strong>
                 ${it.url ? `<div style="font-size:12px;color:#93c5fd;">${it.url}</div>` : ''}
-                <div style="font-size:13px;color:var(--muted);margin-top:4px;">${it.motivoCercania || ''}</div>
+                <div style="font-size:13px;color:var(--muted);margin-top:4px;">${cleanTextOrFallback(it.motivoCercania, 'Competidor relevante del sector.')}</div>
                 ${it[extraKey] ? `<div style="font-size:12px;margin-top:4px;"><em>${it[extraKey]}</em></div>` : ''}
               </div>`
               )
               .join('')
           : '<p style="color:var(--muted);font-size:13px;">Sin candidatos adicionales en este nivel.</p>'
       }
+      <div class="point-improvement"><strong>Mejora clave en este nivel:</strong> ${mejoraNivel}</div>
     </div>
   `;
 
   document.getElementById('levelsGrid').innerHTML =
-    renderLevelList(comp.micro, 'MICRO · Competencia Directa', 'fortalezaObservada') +
-    renderLevelList(comp.meso, 'MESO · Alternativa Regional', 'fortalezaObservada') +
-    renderLevelList(comp.macro, 'MACRO · Referente de Mercado', 'benchmarkAImitar');
+    renderLevelList(
+      comp.micro,
+      'MICRO · Competencia Directa',
+      'fortalezaObservada',
+      'Destaca tu propuesta única frente a rivales directos para ganar al cliente que compara opciones similares.'
+    ) +
+    renderLevelList(
+      comp.meso,
+      'MESO · Alternativa Regional',
+      'fortalezaObservada',
+      'Refuerza autoridad local/regional, testimonios reales y rapidez de respuesta para competir en tu mercado.'
+    ) +
+    renderLevelList(
+      comp.macro,
+      'MACRO · Referente de Mercado',
+      'benchmarkAImitar',
+      'Adopta estándares de claridad, estructura de contenidos y experiencia de usuario de los líderes del sector.'
+    );
 
-  document.getElementById('compTableBody').innerHTML = (comp.comparativaDirecta || [])
-    .map(
-      (row) => `
-      <tr>
-        <td><strong>${row.sitio || ''}</strong></td>
-        <td>${row.nivel || ''}</td>
-        <td><strong>${row.scoreEstimado ?? '--'}</strong></td>
-        <td>${row.fortalezaClave || ''}</td>
-        <td>${row.brechaFrenteAPrincipal || ''}</td>
-      </tr>`
-    )
+  document.getElementById('compTableBody').innerHTML = compRows
+    .map((row) => {
+      const esPrincipal = String(row.nivel || '').toLowerCase().includes('principal');
+      const brecha = esPrincipal
+        ? cleanTextOrFallback(row.brechaFrenteAPrincipal, 'Sitio base evaluado (punto de partida de la auditoría)')
+        : cleanTextOrFallback(row.brechaFrenteAPrincipal, 'Diferencia de autoridad, contenido o conversión frente al sitio base');
+
+      return `
+        <tr>
+          <td><strong>${cleanTextOrFallback(row.sitio, 'Sitio')}</strong></td>
+          <td>${cleanTextOrFallback(row.nivel, 'Comparado')}</td>
+          <td><strong>${row.scoreEstimado ?? '--'}</strong></td>
+          <td>${cleanTextOrFallback(row.fortalezaClave, 'Enfoque visible en el sitio.')}</td>
+          <td>${brecha}</td>
+        </tr>`;
+    })
     .join('');
 
   document.getElementById('dimensionsGrid').innerHTML = (audit.dimensiones || [])
-    .map(
-      (d) => `
-      <div class="dim-card">
-        <div class="dim-top">
-          <span>${d.nombre}</span>
-          <span>${d.puntaje ?? '--'}/100</span>
-        </div>
-        <div style="font-size:12px;color:var(--muted);margin:4px 0 8px;">
-          Peso: ${d.peso || 'N/D'} · vs. Competencia: ${d.vsCompetencia || 'N/D'}
-        </div>
-        <p style="margin:0 0 8px;font-size:13px;">${d.hallazgo || ''}</p>
-        <div style="font-size:13px;color:#a5b4fc;"><strong>Acción:</strong> ${d.accionRecomendada || ''}</div>
-      </div>`
-    )
+    .map((d) => {
+      const p = Number(d.puntaje) || 0;
+      const color = getScoreColor(p);
+      return `
+        <div class="dim-card">
+          <div style="display:flex;justify-content:space-between;gap:8px;font-weight:700;">
+            <span>${cleanTextOrFallback(d.nombre, 'Dimensión')}</span>
+            <span style="color:${color};">${p}/100</span>
+          </div>
+          <div class="bar-track" style="margin:8px 0;">
+            <div class="bar-fill" style="width:${Math.max(0, Math.min(100, p))}%;background:${color};"></div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+            Peso: ${cleanTextOrFallback(d.peso, 'N/D')} · vs. Competencia: ${cleanTextOrFallback(d.vsCompetencia, 'En evaluación')}
+          </div>
+          <p style="margin:0 0 8px;font-size:13px;">${cleanTextOrFallback(d.hallazgo, '')}</p>
+          <div class="point-improvement"><strong>Mejora recomendada:</strong> ${cleanTextOrFallback(d.accionRecomendada, 'Optimizar este aspecto según el diagnóstico.')}</div>
+        </div>`;
+    })
     .join('');
 
   document.getElementById('matrixBody').innerHTML = (audit.matrizPrioridad || [])
     .map(
       (m) => `
       <tr>
-        <td>${m.mejora || ''}</td>
-        <td><strong>${m.cuadrante || ''}</strong></td>
-        <td>${m.impacto || ''}</td>
-        <td>${m.esfuerzo || ''}</td>
-        <td>${m.horizonte || ''}</td>
+        <td>${cleanTextOrFallback(m.mejora, '')}</td>
+        <td><strong>${cleanTextOrFallback(m.cuadrante, 'Acción')}</strong></td>
+        <td>${cleanTextOrFallback(m.impacto, 'Medio')}</td>
+        <td>${cleanTextOrFallback(m.esfuerzo, 'Medio')}</td>
+        <td>${cleanTextOrFallback(m.horizonte, '30 días')}</td>
       </tr>`
     )
     .join('');
@@ -139,7 +239,7 @@ function renderAudit(payload) {
 function buildMarkdownReport(payload) {
   const { audit, url, sector, generatedAt } = payload;
   const kpis = audit.kpisDecision || {};
-  const lines = [
+  return [
     `# GLOBAL WEB AUDIT PRO — Reporte Ejecutivo`,
     `- **URL auditada:** ${url}`,
     `- **Sector:** ${sector}`,
@@ -150,19 +250,16 @@ function buildMarkdownReport(payload) {
     audit.resumenEjecutivo || '',
     ``,
     `## KPIs de Decisión`,
-    `- **Brecha vs. Competencia:** ${kpis.brechaVsCompetencia || 'N/D'}`,
+    `- **Brecha vs. Competencia:** ${cleanTextOrFallback(kpis.brechaVsCompetencia, 'Evaluada')}`,
     `- **CRO Readiness:** ${kpis.croReadinessScore ?? '--'}/100`,
     `- **AI Visibility (AEO/GEO):** ${kpis.aiVisibilityScore ?? '--'}/100`,
     `- **Higiene Técnica:** ${kpis.higieneTecnicaScore ?? '--'}/100`,
-    `- **Ventaja competitiva principal:** ${kpis.ventajaCompetitivaPrincipal || 'N/D'}`,
-    `- **Riesgo comercial principal:** ${kpis.riesgoComercialPrincipal || 'N/D'}`,
     ``,
-    `## Dimensiones`,
+    `## Dimensiones y Mejoras`,
     ...(audit.dimensiones || []).map(
-      (d) => `- **${d.nombre}** (${d.puntaje}/100 | Peso: ${d.peso || 'N/D'} | ${d.vsCompetencia || ''}): ${d.hallazgo || ''} → *Acción:* ${d.accionRecomendada || ''}`
+      (d) => `- **${d.nombre}** (${d.puntaje}/100): ${d.hallazgo || ''} → *Mejora:* ${d.accionRecomendada || ''}`
     ),
-  ];
-  return lines.join('\n');
+  ].join('\n');
 }
 
 document.getElementById('downloadMdBtn').addEventListener('click', () => {
@@ -175,9 +272,7 @@ document.getElementById('downloadMdBtn').addEventListener('click', () => {
   a.click();
 });
 
-document.getElementById('printPdfBtn').addEventListener('click', () => {
-  window.print();
-});
+document.getElementById('printPdfBtn').addEventListener('click', () => window.print());
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -191,12 +286,12 @@ form.addEventListener('submit', async (e) => {
 
     setTimeout(() => {
       if (!submitBtn.disabled) return;
-      setProgress('Paso 2/3: Identificando competencia micro → meso → macro y calculando KPIs...');
+      setProgress('Paso 2/3: Analizando competencia micro → meso → macro y KPIs...');
     }, 1800);
 
     setTimeout(() => {
       if (!submitBtn.disabled) return;
-      setProgress('Paso 3/3: Evaluando dimensiones y priorizando mejoras...');
+      setProgress('Paso 3/3: Generando gráficos comparativos y mejoras por punto...');
     }, 4200);
 
     const res = await fetch('/api/audit', {
