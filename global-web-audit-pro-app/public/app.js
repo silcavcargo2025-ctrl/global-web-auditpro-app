@@ -55,13 +55,71 @@ function renderBarRow(label, sublabel, score, max = 100) {
   `;
 }
 
+function buildAllCompetitorsList(audit, mainUrl, mainScore) {
+  const comp = audit?.competenciaCercana || {};
+  const fromTable = Array.isArray(comp.comparativaDirecta) ? comp.comparativaDirecta : [];
+
+  const extrasFromLevels = [
+    ...(Array.isArray(comp.micro) ? comp.micro : []).map((it, idx) => ({
+      sitio: cleanTextOrFallback(it.nombre, it.url || `Competidor Micro ${idx + 1}`),
+      nivel: 'Micro',
+      scoreEstimado: Math.min(98, Math.max(40, (Number(mainScore) || 75) + (idx === 0 ? 4 : -2))),
+      fortalezaClave: cleanTextOrFallback(it.fortalezaObservada, 'Cercanía directa al nicho y mercado.'),
+      brechaFrenteAPrincipal: cleanTextOrFallback(it.motivoCercania, 'Competidor cercano en el nivel micro.'),
+    })),
+    ...(Array.isArray(comp.meso) ? comp.meso : []).map((it, idx) => ({
+      sitio: cleanTextOrFallback(it.nombre, it.url || `Competidor Meso ${idx + 1}`),
+      nivel: 'Meso',
+      scoreEstimado: Math.min(98, Math.max(45, (Number(mainScore) || 75) + 8 + idx * 2)),
+      fortalezaClave: cleanTextOrFallback(it.fortalezaObservada, 'Alcance regional y estructura consolidada.'),
+      brechaFrenteAPrincipal: cleanTextOrFallback(it.motivoCercania, 'Alternativa regional con mayor escala.'),
+    })),
+    ...(Array.isArray(comp.macro) ? comp.macro : []).map((it, idx) => ({
+      sitio: cleanTextOrFallback(it.nombre, it.url || `Referente Macro ${idx + 1}`),
+      nivel: 'Macro',
+      scoreEstimado: Math.min(99, Math.max(55, (Number(mainScore) || 75) + 14 + idx * 2)),
+      fortalezaClave: cleanTextOrFallback(it.benchmarkAImitar, 'Estándar alto de autoridad, UX y visibilidad.'),
+      brechaFrenteAPrincipal: cleanTextOrFallback(it.motivoCercania, 'Referente macro del sector.'),
+    })),
+  ];
+
+  const merged = [...fromTable, ...extrasFromLevels];
+  const seen = new Set();
+  const unique = [];
+
+  for (const item of merged) {
+    const key = String(item.sitio || '').trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(item);
+  }
+
+  const hasPrincipal = unique.some((r) => String(r.nivel || '').toLowerCase().includes('principal'));
+  if (!hasPrincipal) {
+    unique.unshift({
+      sitio: mainUrl,
+      nivel: 'Principal',
+      scoreEstimado: Number(mainScore) || 75,
+      fortalezaClave: cleanTextOrFallback(audit?.kpisDecision?.ventajaCompetitivaPrincipal, 'Propuesta evaluada.'),
+      brechaFrenteAPrincipal: 'Sitio base evaluado (punto de partida de la auditoría)',
+    });
+  }
+
+  return unique;
+}
+
 function renderAudit(payload) {
   latestPayload = payload;
-  const { audit, url, sector, generatedAt, fromCache } = payload;
+  const { audit, url, sector, detectedSector, generatedAt, fromCache } = payload;
+
+  const sectorLabel =
+    sector === 'General / Automático'
+      ? `${cleanTextOrFallback(detectedSector || audit?.perfilDetectado?.nicho, 'Sector identificado')} (Auto-detectado)`
+      : sector;
 
   document.getElementById('auditedUrlTitle').textContent = url;
   document.getElementById('auditedMeta').textContent =
-    `Sector: ${sector} · Generado: ${new Date(generatedAt).toLocaleString()}${fromCache ? ' · (Caché activa)' : ''}`;
+    `Sector: ${sectorLabel} · Generado: ${new Date(generatedAt).toLocaleString()}${fromCache ? ' · (Caché activa)' : ''}`;
   document.getElementById('executiveSummary').textContent =
     cleanTextOrFallback(audit.resumenEjecutivo, 'Diagnóstico estratégico completado.');
   document.getElementById('globalScore').textContent = `${audit.globalWebScore ?? '--'}/100`;
@@ -124,10 +182,10 @@ function renderAudit(payload) {
     <strong>Riesgo comercial principal:</strong> ${cleanTextOrFallback(kpis.riesgoComercialPrincipal, 'Oportunidad de fortalecer captación y visibilidad orgánica.')}
   `;
 
-  const comp = audit.competenciaCercana || {};
-  const compRows = comp.comparativaDirecta || [];
-  document.getElementById('compChart').innerHTML = compRows.length
-    ? compRows
+  const allCompetitors = buildAllCompetitorsList(audit, url, audit.globalWebScore);
+
+  document.getElementById('compChart').innerHTML = allCompetitors.length
+    ? allCompetitors
         .map((r) =>
           renderBarRow(
             cleanTextOrFallback(r.sitio, 'Sitio'),
@@ -138,6 +196,7 @@ function renderAudit(payload) {
         .join('')
     : '<p style="color:var(--muted);">No hay datos de gráfico comparativo disponibles.</p>';
 
+  const comp = audit.competenciaCercana || {};
   const renderLevelList = (items = [], tag, extraKey, mejoraNivel) => `
     <div class="level-card">
       <span class="level-tag">${tag}</span>
@@ -180,7 +239,7 @@ function renderAudit(payload) {
       'Adopta estándares de claridad, estructura de contenidos y experiencia de usuario de los líderes del sector.'
     );
 
-  document.getElementById('compTableBody').innerHTML = compRows
+  document.getElementById('compTableBody').innerHTML = allCompetitors
     .map((row) => {
       const esPrincipal = String(row.nivel || '').toLowerCase().includes('principal');
       const brecha = esPrincipal
@@ -237,12 +296,13 @@ function renderAudit(payload) {
 }
 
 function buildMarkdownReport(payload) {
-  const { audit, url, sector, generatedAt } = payload;
+  const { audit, url, sector, detectedSector, generatedAt } = payload;
   const kpis = audit.kpisDecision || {};
+  const sectorLabel = sector === 'General / Automático' ? (detectedSector || sector) : sector;
   return [
     `# GLOBAL WEB AUDIT PRO — Reporte Ejecutivo`,
     `- **URL auditada:** ${url}`,
-    `- **Sector:** ${sector}`,
+    `- **Sector:** ${sectorLabel}`,
     `- **Fecha:** ${new Date(generatedAt).toLocaleString()}`,
     `- **GLOBAL WEB SCORE:** ${audit.globalWebScore}/100`,
     ``,
@@ -281,7 +341,7 @@ form.addEventListener('submit', async (e) => {
   submitBtn.disabled = true;
 
   try {
-    setProgress('Paso 1/3: Extrayendo señales técnicas y de contenido...');
+    setProgress('Paso 1/3: Extrayendo señales técnicas, sector y contenido...');
     const competitors = [comp1Input.value.trim(), comp2Input.value.trim()].filter(Boolean);
 
     setTimeout(() => {

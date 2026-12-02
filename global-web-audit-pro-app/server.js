@@ -156,18 +156,21 @@ app.post('/api/audit', async (req, res) => {
     const prompt = `
 Eres un consultor senior en estrategia digital, UX, CRO, SEO técnico, visibilidad en motores de IA (AEO/GEO) e inteligencia competitiva.
 Evalúa el sitio web principal bajo la metodología GLOBAL WEB AUDIT PRO (11 dimensiones ponderadas de 0 a 100), incluyendo:
-1) Búsqueda y análisis de competencia cercana escalada de lo MICRO a lo MACRO.
-2) KPIs accionables para toma de decisiones frente a competencia y mercado.
-3) Plan priorizado de mejoras.
+1) Detección precisa del sector y nicho del negocio.
+2) Búsqueda y análisis de competencia cercana escalada de lo MICRO a lo MACRO.
+3) KPIs accionables para toma de decisiones frente a competencia y mercado.
+4) Plan priorizado de mejoras.
 
 Reglas estrictas:
 - Responde ÚNICAMENTE en español y en formato JSON válido (sin markdown ni bloques de código).
+- Nunca escribas "N/A" ni dejes vacíos los campos de texto; usa siempre descripciones claras y útiles.
+- Cuando "Sector indicado" sea "General / Automático", identifica con precisión el sector real del negocio en "perfilDetectado.nicho" analizando la URL, el título, encabezados, textos y competidores (por ejemplo: "Medicina Estética / Med Spa", "Logística y Carga Internacional", "Café de Especialidad y Agroexportación", "E-commerce de Moda", etc.). Nunca uses "General / Automático" como nicho detectado.
 - No inventes métricas privadas de tráfico o ingresos exactos; marca claramente cualquier estimación estratégica como estimación cualitativa basada en señales visibles y conocimiento de mercado.
 - Para la competencia cercana, clasifica en tres niveles:
   * "micro": competencia directa muy cercana (mismo nicho/oferta y ubicación/mercado o segmento similar).
   * "meso": competencia regional o alternativa de solución (mismo país/región o enfoque similar).
   * "macro": referentes líderes de la industria/mercado (benchmarks de alto estándar).
-- Si el usuario ya envió URLs competidoras en "competitorSignals", evalúalas también frente al sitio principal.
+- En "comparativaDirecta" incluye SIEMPRE el sitio principal y a TODOS los competidores listados en "micro", "meso" y "macro" (sin omitir ninguno), asignando a cada uno un "scoreEstimado" coherente (0 a 100), su nivel ("Principal", "Micro", "Meso" o "Macro"), su fortaleza clave y su brecha frente al sitio principal (para "Principal", indica que es el sitio base evaluado).
 
 Devuelve exactamente esta estructura JSON:
 {
@@ -265,7 +268,7 @@ Datos de entrada:
       const cleaned = rawText
         .replace(/^```json\s*/i, '')
         .replace(/^```\s*/i, '')
-        .replace(/\s*```$/i, '')
+        .replace(/\s*```\$/i, '')
         .trim();
       parsed = JSON.parse(cleaned);
     } catch (parseErr) {
@@ -274,9 +277,18 @@ Datos de entrada:
       });
     }
 
+    const detectedNicho = (parsed?.perfilDetectado?.nicho || '').trim();
+    const detectedSector =
+      sector !== 'General / Automático'
+        ? sector
+        : detectedNicho && !/general\s*\/\s*autom[aá]tico/i.test(detectedNicho)
+          ? detectedNicho
+          : mainSignals.title || 'Sector identificado por contenido';
+
     const payload = {
       url: normalizedMainUrl,
       sector,
+      detectedSector,
       generatedAt: new Date().toISOString(),
       signalsSummary: {
         https: Boolean(mainSignals.https),

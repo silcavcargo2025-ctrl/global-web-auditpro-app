@@ -148,6 +148,7 @@
       justify-content: space-between;
       font-size: 13px;
       margin-bottom: 4px;
+      gap: 10px;
     }
     .levels-grid, .dim-grid {
       display: grid;
@@ -198,15 +199,15 @@
     <span class="badge">GLOBAL WEB AUDIT PRO V1.2</span>
     <h1>Auditoría Web y Competitiva en Segundos</h1>
     <p class="subtitle">
-      Diagnóstico en 11 dimensiones, competencia cercana de lo micro a lo macro, KPIs fáciles de interpretar,
-      gráficos comparativos y mejoras accionables en cada punto.
+      Diagnóstico en 11 dimensiones, detección automática de sector, competencia cercana de lo micro a lo macro,
+      KPIs fáciles de interpretar, gráficos comparativos y mejoras accionables en cada punto.
     </p>
 
     <form id="auditForm" class="panel no-print">
       <div class="form-grid">
         <div>
           <label for="urlInput">URL del sitio web a auditar</label>
-          <input id="urlInput" type="text" placeholder="https://ejemplo.com" required />
+          <input id="urlInput" type="text" placeholder="[https://ejemplo.com](https://ejemplo.com)" required />
         </div>
         <div>
           <label for="sectorInput">Sector (opcional)</label>
@@ -263,14 +264,14 @@
       </div>
 
       <div class="panel">
-        <h3 style="margin-top:0;">Gráfico Comparativo de Puntajes Frente a la Competencia</h3>
+        <h3 style="margin-top:0;">Gráfico Comparativo de Puntajes Frente a Toda la Competencia</h3>
         <div id="compChart"></div>
       </div>
 
       <div class="panel">
         <h3 style="margin-top:0;">Competencia Cercana: De lo Micro a lo Macro (y Qué Mejorar en Cada Nivel)</h3>
         <div id="levelsGrid" class="levels-grid"></div>
-        <h4 style="margin:20px 0 10px;">Tabla Comparativa Frente a la Competencia</h4>
+        <h4 style="margin:20px 0 10px;">Tabla Comparativa Frente a Toda la Competencia</h4>
         <div style="overflow-x:auto;">
           <table>
             <thead>
