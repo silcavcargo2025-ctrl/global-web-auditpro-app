@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GLOBAL WEB AUDIT PRO — Agencia &amp; Marketing Digital</title>
+  <title>GLOBAL WEB AUDIT PRO — Agencia &amp; Google AI</title>
   <style>
     :root {
       --bg-base: #120d1d;
@@ -115,8 +115,8 @@
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.88rem;
+      padding: 10px 15px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -305,7 +305,8 @@
       color: var(--success);
     }
 
-    .dimensions-grid {
+    .dimensions-grid,
+    .horizon-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
@@ -346,13 +347,6 @@
     .dim-card p {
       font-size: 0.86rem;
       color: var(--text);
-    }
-
-    .horizon-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-top: 12px;
     }
 
     .report-box {
@@ -458,7 +452,8 @@
       <button type="button" id="tabDatosNegocio" class="tab-btn active">1. Mi Negocio &amp; Web</button>
       <button type="button" id="tabCanalesOperacion" class="tab-btn">2. Canales y Operación</button>
       <button type="button" id="tabReporte" class="tab-btn">3. Diagnóstico (11 Dim. &amp; 30/60/90)</button>
-      <button type="button" id="tabAgencia" class="tab-btn" style="display: none;">4. Centro Agencia (Competidores, Ads &amp; Outbound)</button>
+      <button type="button" id="tabGoogleIA" class="tab-btn">4. Vista Google IA</button>
+      <button type="button" id="tabAgencia" class="tab-btn" style="display: none;">5. Centro Agencia</button>
     </nav>
 
     <form id="diagnosticoForm" novalidate>
@@ -637,7 +632,7 @@
           <h2>Diagnóstico Integral — 11 Dimensiones y Plan 30 / 60 / 90</h2>
           <p id="reporteSubtitulo">Resultados adaptados al negocio y su sitio web.</p>
         </div>
-        <span class="badge" id="reporteFuenteBadge">GEMINI + WEB AUDIT</span>
+        <span class="badge" id="reporteFuenteBadge">GOOGLE IA + WEB AUDIT</span>
       </div>
 
       <div class="report-box">
@@ -684,7 +679,30 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 4: CENTRO AGENCIA (COMPETIDORES MICRO A MACRO + INTELIGENCIA + ADS + OUTBOUND) -->
+    <!-- PESTAÑA 4: VISTA GOOGLE IA -->
+    <section class="card" id="seccionGoogleIA" style="display: none;">
+      <div class="card-header">
+        <div>
+          <h2>Vista Google IA — Motor de Análisis</h2>
+          <p>Estado de conexión con Google AI (Gemini), modelo activo y síntesis generada a partir de la web y el negocio.</p>
+        </div>
+        <span class="badge" id="badgeGoogleIAEstado">GOOGLE AI</span>
+      </div>
+
+      <div class="report-box">
+        <h3>Estado y Modelo Activo</h3>
+        <p><strong>Estado:</strong> <span id="iaEstadoTexto">Pendiente de ejecución</span></p>
+        <p><strong>Modelo:</strong> <span id="iaModeloTexto">gemini-2.5-flash-lite</span></p>
+        <p style="margin-top: 8px;"><strong>Síntesis de Google IA:</strong> <span id="iaSintesisTexto">Genera un diagnóstico para ver la lectura de Google IA.</span></p>
+      </div>
+
+      <div class="report-box">
+        <h3>Señales y Contexto Procesados por Google IA</h3>
+        <ul id="listaSenalesIA"></ul>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 5: CENTRO AGENCIA -->
     <section class="card" id="seccionAgencia" style="display: none;">
       <div class="card-header">
         <div>

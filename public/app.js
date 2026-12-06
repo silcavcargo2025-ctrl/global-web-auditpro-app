@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = "global_web_audit_pro_agencia_v3";
+  const STORAGE_KEY = "global_web_audit_pro_consolidation_v4";
 
   const perfilSelect = document.getElementById("selectorPerfilAcceso");
   const subtituloPlataforma = document.getElementById("subtituloPlataforma");
@@ -9,11 +9,13 @@
   const tabDatos = document.getElementById("tabDatosNegocio");
   const tabCanales = document.getElementById("tabCanalesOperacion");
   const tabReporte = document.getElementById("tabReporte");
+  const tabGoogleIA = document.getElementById("tabGoogleIA");
   const tabAgencia = document.getElementById("tabAgencia");
 
   const seccionDatos = document.getElementById("seccionDatosNegocio");
   const seccionCanales = document.getElementById("seccionCanalesOperacion");
   const seccionReporte = document.getElementById("seccionReporte");
+  const seccionGoogleIA = document.getElementById("seccionGoogleIA");
   const seccionAgencia = document.getElementById("seccionAgencia");
 
   const btnAnalizarWeb = document.getElementById("btnAnalizarWeb");
@@ -36,6 +38,12 @@
   const kpiDia30El = document.getElementById("kpiDia30");
   const kpiDia60El = document.getElementById("kpiDia60");
   const kpiDia90El = document.getElementById("kpiDia90");
+
+  const badgeGoogleIAEstadoEl = document.getElementById("badgeGoogleIAEstado");
+  const iaEstadoTextoEl = document.getElementById("iaEstadoTexto");
+  const iaModeloTextoEl = document.getElementById("iaModeloTexto");
+  const iaSintesisTextoEl = document.getElementById("iaSintesisTexto");
+  const listaSenalesIAEl = document.getElementById("listaSenalesIA");
 
   const listaCompMicroEl = document.getElementById("listaCompMicro");
   const listaCompMesoEl = document.getElementById("listaCompMeso");
@@ -77,7 +85,7 @@
     const modoAgencia = esAgencia();
     if (subtituloPlataforma) {
       subtituloPlataforma.textContent = modoAgencia
-        ? "Modo Agencia: 11 dimensiones, competidores micro-macro, inteligencia, ads y outbound"
+        ? "Modo Agencia: 11 dimensiones, Google IA, competidores micro-macro, ads y outbound"
         : "Modo Cliente: diagnóstico propio de tu negocio, 11 dimensiones y plan 30/60/90 días";
     }
     if (badgeModoActual) {
@@ -101,18 +109,24 @@
     const mostrarDatos = nombre === "datos";
     const mostrarCanales = nombre === "canales";
     const mostrarReporte = nombre === "reporte";
+    const mostrarGoogleIA = nombre === "google-ia";
     const mostrarAgencia = nombre === "agencia" && esAgencia();
 
     if (seccionDatos) seccionDatos.style.display = mostrarDatos ? "block" : "none";
     if (seccionCanales) seccionCanales.style.display = mostrarCanales ? "block" : "none";
     if (seccionReporte) seccionReporte.style.display = mostrarReporte ? "block" : "none";
+    if (seccionGoogleIA) seccionGoogleIA.style.display = mostrarGoogleIA ? "block" : "none";
     if (seccionAgencia) seccionAgencia.style.display = mostrarAgencia ? "block" : "none";
 
     if (tabDatos) tabDatos.classList.toggle("active", mostrarDatos);
     if (tabCanales) tabCanales.classList.toggle("active", mostrarCanales);
     if (tabReporte) tabReporte.classList.toggle("active", mostrarReporte);
+    if (tabGoogleIA) tabGoogleIA.classList.toggle("active", mostrarGoogleIA);
     if (tabAgencia) tabAgencia.classList.toggle("active", mostrarAgencia);
 
+    if (mostrarGoogleIA && ultimoRegistro) {
+      renderizarVistaGoogleIA(ultimoRegistro);
+    }
     if (mostrarAgencia && ultimoRegistro) {
       renderizarModuloAgencia(ultimoRegistro);
     }
@@ -125,6 +139,7 @@
   if (tabDatos) tabDatos.addEventListener("click", () => activarPestana("datos"));
   if (tabCanales) tabCanales.addEventListener("click", () => activarPestana("canales"));
   if (tabReporte) tabReporte.addEventListener("click", () => activarPestana("reporte"));
+  if (tabGoogleIA) tabGoogleIA.addEventListener("click", () => activarPestana("google-ia"));
   if (tabAgencia) tabAgencia.addEventListener("click", () => activarPestana("agencia"));
   if (btnIrCanales) btnIrCanales.addEventListener("click", () => activarPestana("canales"));
   if (btnVolverDatos) btnVolverDatos.addEventListener("click", () => activarPestana("datos"));
@@ -191,6 +206,15 @@
       .join("");
   }
 
+  function renderizarVistaGoogleIA(registro) {
+    const ia = (registro && registro.reporte && registro.reporte.googleIA) || {};
+    if (badgeGoogleIAEstadoEl) badgeGoogleIAEstadoEl.textContent = ia.estado || "GOOGLE AI";
+    if (iaEstadoTextoEl) iaEstadoTextoEl.textContent = ia.estado || "Pendiente";
+    if (iaModeloTextoEl) iaModeloTextoEl.textContent = ia.modelo || "gemini-2.5-flash-lite";
+    if (iaSintesisTextoEl) iaSintesisTextoEl.textContent = ia.resumenPensamientoIA || "Sin síntesis disponible.";
+    renderLista(listaSenalesIAEl, ia.senalesClaveIA);
+  }
+
   function renderizarReporte(registro) {
     ultimoRegistro = registro;
     const p = registro.payload || {};
@@ -200,7 +224,7 @@
       reporteSubtituloEl.textContent = `${p.nombreNegocio || p.urlSitioWeb || "Negocio"} · ${p.tipoNegocio || ""} · ${p.ubicacionActual || ""}`;
     }
     if (reporteFuenteBadgeEl) {
-      reporteFuenteBadgeEl.textContent = r.fuenteAnalisis || "GEMINI + WEB AUDIT";
+      reporteFuenteBadgeEl.textContent = r.fuenteAnalisis || "GOOGLE IA + WEB AUDIT";
     }
     if (resumenEjecutivoEl) {
       resumenEjecutivoEl.textContent = r.resumenEjecutivo || "Diagnóstico generado.";
@@ -218,6 +242,8 @@
     if (kpiDia30El) kpiDia30El.textContent = kpis.kpi30 || "Validar indexación, velocidad y tasa de contacto base.";
     if (kpiDia60El) kpiDia60El.textContent = kpis.kpi60 || "Medir costo por lead/venta y conversión de oferta principal.";
     if (kpiDia90El) kpiDia90El.textContent = kpis.kpi90 || "Evaluar ROAS/margen neto para escalar, ajustar o pausar líneas.";
+
+    renderizarVistaGoogleIA(registro);
 
     if (esAgencia()) {
       renderizarModuloAgencia(registro);
@@ -392,7 +418,7 @@
 
       if (estadoEl) {
         estadoEl.className = "status-msg";
-        estadoEl.textContent = "Ejecutando auditoría de 11 dimensiones, plan 30/60/90 y módulos estratégicos...";
+        estadoEl.textContent = "Ejecutando auditoría de 11 dimensiones, Google IA, plan 30/60/90 y agencia...";
       }
 
       try {
@@ -462,7 +488,7 @@
 
         if (estadoEl) {
           estadoEl.className = "status-msg ok";
-          estadoEl.textContent = "Diagnóstico completo generado (11 dimensiones + plan 30/60/90 + KPIs).";
+          estadoEl.textContent = "Diagnóstico completo generado (11 dimensiones + Google IA + 30/60/90 + KPIs).";
         }
 
         renderizarReporte(nuevo);
