@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = "global_web_audit_pro_consolidation_v4";
+  const STORAGE_KEY = "global_web_audit_pro_consolidation_v5";
 
   const perfilSelect = document.getElementById("selectorPerfilAcceso");
   const subtituloPlataforma = document.getElementById("subtituloPlataforma");
@@ -94,13 +94,21 @@
     if (bloqueSoloAgencia) {
       bloqueSoloAgencia.style.display = modoAgencia ? "block" : "none";
     }
+    if (tabGoogleIA) {
+      tabGoogleIA.style.display = modoAgencia ? "inline-block" : "none";
+    }
     if (tabAgencia) {
       tabAgencia.style.display = modoAgencia ? "inline-block" : "none";
     }
-    if (!modoAgencia && seccionAgencia && seccionAgencia.style.display !== "none") {
-      activarPestana("datos");
-    }
-    if (modoAgencia && ultimoRegistro) {
+    if (!modoAgencia) {
+      const enVistaInterna =
+        (seccionGoogleIA && seccionGoogleIA.style.display !== "none") ||
+        (seccionAgencia && seccionAgencia.style.display !== "none");
+      if (enVistaInterna) {
+        activarPestana(ultimoRegistro ? "reporte" : "datos");
+      }
+    } else if (ultimoRegistro) {
+      renderizarVistaGoogleIA(ultimoRegistro);
       renderizarModuloAgencia(ultimoRegistro);
     }
   }
@@ -109,7 +117,7 @@
     const mostrarDatos = nombre === "datos";
     const mostrarCanales = nombre === "canales";
     const mostrarReporte = nombre === "reporte";
-    const mostrarGoogleIA = nombre === "google-ia";
+    const mostrarGoogleIA = nombre === "google-ia" && esAgencia();
     const mostrarAgencia = nombre === "agencia" && esAgencia();
 
     if (seccionDatos) seccionDatos.style.display = mostrarDatos ? "block" : "none";
@@ -207,6 +215,7 @@
   }
 
   function renderizarVistaGoogleIA(registro) {
+    if (!esAgencia()) return;
     const ia = (registro && registro.reporte && registro.reporte.googleIA) || {};
     if (badgeGoogleIAEstadoEl) badgeGoogleIAEstadoEl.textContent = ia.estado || "GOOGLE AI";
     if (iaEstadoTextoEl) iaEstadoTextoEl.textContent = ia.estado || "Pendiente";
@@ -221,10 +230,14 @@
     const r = registro.reporte || {};
 
     if (reporteSubtituloEl) {
-      reporteSubtituloEl.textContent = `${p.nombreNegocio || p.urlSitioWeb || "Negocio"} · ${p.tipoNegocio || ""} · ${p.ubicacionActual || ""}`;
+      reporteSubtituloEl.textContent = [p.nombreNegocio || p.urlSitioWeb || "Negocio", p.tipoNegocio, p.ubicacionActual]
+        .filter(Boolean)
+        .join(" · ");
     }
     if (reporteFuenteBadgeEl) {
-      reporteFuenteBadgeEl.textContent = r.fuenteAnalisis || "GOOGLE IA + WEB AUDIT";
+      reporteFuenteBadgeEl.textContent = esAgencia()
+        ? r.fuenteAnalisis || "GOOGLE IA + WEB AUDIT"
+        : "DIAGNÓSTICO PROPIO";
     }
     if (resumenEjecutivoEl) {
       resumenEjecutivoEl.textContent = r.resumenEjecutivo || "Diagnóstico generado.";
@@ -243,9 +256,8 @@
     if (kpiDia60El) kpiDia60El.textContent = kpis.kpi60 || "Medir costo por lead/venta y conversión de oferta principal.";
     if (kpiDia90El) kpiDia90El.textContent = kpis.kpi90 || "Evaluar ROAS/margen neto para escalar, ajustar o pausar líneas.";
 
-    renderizarVistaGoogleIA(registro);
-
     if (esAgencia()) {
+      renderizarVistaGoogleIA(registro);
       renderizarModuloAgencia(registro);
     }
 
@@ -392,7 +404,7 @@
 
         if (estadoEl) {
           estadoEl.className = "status-msg ok";
-          estadoEl.textContent = "Sitio analizado. Los campos del negocio se completaron automáticamente.";
+          estadoEl.textContent = "Sitio analizado. Los campos detectados se completaron automáticamente.";
         }
       } catch (err) {
         if (estadoEl) {
@@ -418,7 +430,7 @@
 
       if (estadoEl) {
         estadoEl.className = "status-msg";
-        estadoEl.textContent = "Ejecutando auditoría de 11 dimensiones, Google IA, plan 30/60/90 y agencia...";
+        estadoEl.textContent = "Ejecutando auditoría de 11 dimensiones, plan 30/60/90 y análisis...";
       }
 
       try {
@@ -462,6 +474,8 @@
           setValSiVacioOForzado("nombreNegocio", auto.nombreNegocio || "", false);
           setValSiVacioOForzado("ubicacionActual", auto.ubicacionActual || "", false);
           setValSiVacioOForzado("productoEstrella", auto.productoEstrella || "", false);
+          setValSiVacioOForzado("objetivoPrioritario", auto.objetivoPrioritario || "", false);
+          setValSiVacioOForzado("alcanceMercado", auto.alcanceMercado || "", false);
           setValSiVacioOForzado("instagramUrl", auto.instagramUrl || "", false);
           setValSiVacioOForzado("facebookUrl", auto.facebookUrl || "", false);
           setValSiVacioOForzado("tiktokUrl", auto.tiktokUrl || "", false);
@@ -488,7 +502,7 @@
 
         if (estadoEl) {
           estadoEl.className = "status-msg ok";
-          estadoEl.textContent = "Diagnóstico completo generado (11 dimensiones + Google IA + 30/60/90 + KPIs).";
+          estadoEl.textContent = "Diagnóstico completo generado (11 dimensiones + plan 30/60/90 + KPIs).";
         }
 
         renderizarReporte(nuevo);

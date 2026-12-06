@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GLOBAL WEB AUDIT PRO — Agencia &amp; Google AI</title>
+  <title>GLOBAL WEB AUDIT PRO — Agencia &amp; Marketing Digital</title>
   <style>
     :root {
       --bg-base: #120d1d;
@@ -443,7 +443,7 @@
         <label for="selectorPerfilAcceso" style="font-size: 0.82rem; color: var(--muted);">Perfil de acceso:</label>
         <select id="selectorPerfilAcceso" name="selectorPerfilAcceso" class="rol-select">
           <option value="cliente" selected>Cuenta Cliente (Solo su negocio)</option>
-          <option value="agencia">Agencia / Operador (Inteligencia, Ads y Outbound)</option>
+          <option value="agencia">Agencia / Operador (Google IA, Competidores, Ads y Outbound)</option>
         </select>
       </div>
     </header>
@@ -452,7 +452,7 @@
       <button type="button" id="tabDatosNegocio" class="tab-btn active">1. Mi Negocio &amp; Web</button>
       <button type="button" id="tabCanalesOperacion" class="tab-btn">2. Canales y Operación</button>
       <button type="button" id="tabReporte" class="tab-btn">3. Diagnóstico (11 Dim. &amp; 30/60/90)</button>
-      <button type="button" id="tabGoogleIA" class="tab-btn">4. Vista Google IA</button>
+      <button type="button" id="tabGoogleIA" class="tab-btn" style="display: none;">4. Vista Google IA</button>
       <button type="button" id="tabAgencia" class="tab-btn" style="display: none;">5. Centro Agencia</button>
     </nav>
 
@@ -632,7 +632,7 @@
           <h2>Diagnóstico Integral — 11 Dimensiones y Plan 30 / 60 / 90</h2>
           <p id="reporteSubtitulo">Resultados adaptados al negocio y su sitio web.</p>
         </div>
-        <span class="badge" id="reporteFuenteBadge">GOOGLE IA + WEB AUDIT</span>
+        <span class="badge" id="reporteFuenteBadge">DIAGNÓSTICO PROPIO</span>
       </div>
 
       <div class="report-box">
@@ -679,7 +679,7 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 4: VISTA GOOGLE IA -->
+    <!-- PESTAÑA 4: VISTA GOOGLE IA (SOLO PERFIL AGENCIA) -->
     <section class="card" id="seccionGoogleIA" style="display: none;">
       <div class="card-header">
         <div>
@@ -702,7 +702,7 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 5: CENTRO AGENCIA -->
+    <!-- PESTAÑA 5: CENTRO AGENCIA (SOLO PERFIL AGENCIA) -->
     <section class="card" id="seccionAgencia" style="display: none;">
       <div class="card-header">
         <div>
