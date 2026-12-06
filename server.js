@@ -19,7 +19,7 @@ const ai = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
   : null;
 
-function normalizarSitioUrl(rawUrl) {
+function normalizarUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== "string") return "";
   const limpia = rawUrl.trim();
   if (!limpia) return "";
@@ -27,255 +27,193 @@ function normalizarSitioUrl(rawUrl) {
   return `https://${limpia}`;
 }
 
-async function auditarSitioWebReal(rawUrl) {
-  const urlObjetivo = normalizarSitioUrl(rawUrl);
+async function auditarWebPropia(rawUrl) {
+  const urlObjetivo = normalizarUrl(rawUrl);
   if (!urlObjetivo) {
-    return {
-      urlConsultada: "",
-      accesible: false,
-      motivo: "No se ingresó URL del sitio web."
-    };
+    return { urlConsultada: "", accesible: false, motivo: "Sin URL ingresada." };
   }
 
-  const inicio = Date.now();
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), 12000);
+  const inicio = Date.now();
 
   try {
-    const response = await fetch(urlObjetivo, {
+    const resp = await fetch(urlObjetivo, {
       signal: controller.signal,
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; GlobalWebAuditPro/1.3; +https://render.com)"
-      }
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; GlobalWebAuditPro/2.1)" }
     });
     const elapsedMs = Date.now() - inicio;
-    const html = await response.text();
+    const html = await resp.text();
     const $ = cheerio.load(html);
 
     const title = ($("title").first().text() || "").trim();
     const metaDescription = ($('meta[name="description"]').attr("content") || "").trim();
-    const canonical = ($('link[rel="canonical"]').attr("href") || "").trim();
-    const h1List = $("h1")
-      .map((_, el) => $(el).text().trim())
-      .get()
-      .filter(Boolean)
-      .slice(0, 5);
-    const h2List = $("h2")
-      .map((_, el) => $(el).text().trim())
-      .get()
-      .filter(Boolean)
-      .slice(0, 6);
-
-    const ogTitle = ($('meta[property="og:title"]').attr("content") || "").trim();
-    const ogDescription = ($('meta[property="og:description"]').attr("content") || "").trim();
+    const h1Count = $("h1").length;
+    const h2Count = $("h2").length;
     const formCount = $("form").length;
     const imgTotal = $("img").length;
-    const imgSinAlt = $("img")
-      .filter((_, el) => !($(el).attr("alt") || "").trim())
-      .length;
+    const imgSinAlt = $("img").filter((_, el) => !($(el).attr("alt") || "").trim()).length;
 
-    const hrefs = $("a[href]")
-      .map((_, el) => ($(el).attr("href") || "").trim())
-      .get()
-      .filter(Boolean);
-
-    const redesDetectadasEnHtml = [];
-    const dominiosRedes = [
-      ["Instagram", "instagram.com"],
-      ["Facebook", "facebook.com"],
-      ["TikTok", "tiktok.com"],
-      ["LinkedIn", "linkedin.com"],
-      ["YouTube", "youtube.com"],
-      ["WhatsApp", "wa.me"]
-    ];
-    for (const [red, dominio] of dominiosRedes) {
-      if (hrefs.some((h) => h.toLowerCase().includes(dominio))) {
-        redesDetectadasEnHtml.push(red);
-      }
-    }
-
-    const htmlLower = html.toLowerCase();
-    const trackingDetectado = [];
-    if (htmlLower.includes("googletagmanager.com") || htmlLower.includes("gtag(")) {
-      trackingDetectado.push("Google Analytics / GTM");
-    }
-    if (htmlLower.includes("connect.facebook.net") || htmlLower.includes("fbq(")) {
-      trackingDetectado.push("Meta Pixel");
-    }
-    if (htmlLower.includes("analytics.tiktok.com") || htmlLower.includes("ttq.")) {
-      trackingDetectado.push("TikTok Pixel");
-    }
+    const lower = html.toLowerCase();
+    const tracking = [];
+    if (lower.includes("googletagmanager.com") || lower.includes("gtag(")) tracking.push("Google Analytics / GTM");
+    if (lower.includes("connect.facebook.net") || lower.includes("fbq(")) tracking.push("Meta Pixel");
+    if (lower.includes("analytics.tiktok.com") || lower.includes("ttq.")) tracking.push("TikTok Pixel");
 
     return {
-      urlConsultada: response.url || urlObjetivo,
-      accesible: response.ok,
-      httpStatus: response.status,
+      urlConsultada: resp.url || urlObjetivo,
+      accesible: resp.ok,
+      httpStatus: resp.status,
       tiempoRespuestaMs: elapsedMs,
       title,
       metaDescription,
-      canonical,
-      h1Count: $("h1").length,
-      h1Sample: h1List,
-      h2Count: $("h2").length,
-      h2Sample: h2List,
-      openGraph: { ogTitle, ogDescription },
+      h1Count,
+      h2Count,
       formCount,
-      linksCount: hrefs.length,
       imgTotal,
       imgSinAlt,
-      redesDetectadasEnHtml,
-      trackingDetectado
+      tracking
     };
   } catch (err) {
     return {
       urlConsultada: urlObjetivo,
       accesible: false,
       tiempoRespuestaMs: Date.now() - inicio,
-      motivo: err && err.name === "AbortError"
-        ? "Tiempo de espera agotado al consultar el sitio web."
-        : `No se pudo descargar el HTML del sitio (${err && err.message ? err.message : "error de red"}).`
+      motivo: err && err.message ? err.message : "No se pudo consultar el sitio."
     };
   } finally {
-    clearTimeout(timeoutId);
+    clearTimeout(timer);
   }
 }
 
-function construirReporteRespaldo(payload, audit) {
-  const sitio = audit.urlConsultada || payload.urlSitioWeb || "el negocio";
+function construirReporteBase(payload, audit) {
+  const nombre = payload.nombreNegocio || audit.urlConsultada || "Tu negocio";
+  const tipo = payload.tipoNegocio || "Tienda / Retail";
+
   const hallazgosWeb = audit.accesible
     ? [
-        `Sitio accesible (${audit.httpStatus}) en ${audit.tiempoRespuestaMs} ms.`,
-        `Título actual: "${audit.title || "Sin etiqueta <title>"}" · Meta description: ${audit.metaDescription ? "Presente" : "Ausente"}.`,
-        `Encabezados H1 detectados: ${audit.h1Count} (${audit.h1Sample.join(" | ") || "sin H1"}) y H2: ${audit.h2Count}.`,
-        `Formularios: ${audit.formCount} · Enlaces: ${audit.linksCount} · Imágenes sin texto ALT: ${audit.imgSinAlt} de ${audit.imgTotal}.`,
-        `Etiquetas de medición detectadas: ${audit.trackingDetectado.length ? audit.trackingDetectado.join(", ") : "Ninguna visible en HTML"}.`
+        `Sitio accesible (${audit.httpStatus}) con respuesta en ${audit.tiempoRespuestaMs} ms.`,
+        `Título actual: "${audit.title || "Sin título"}" · Meta description: ${audit.metaDescription ? "Configurada" : "Faltante"}.`,
+        `Estructura de encabezados: ${audit.h1Count} H1 y ${audit.h2Count} H2 · Formularios/CTAs: ${audit.formCount}.`,
+        `Imágenes: ${audit.imgTotal} detectadas (${audit.imgSinAlt} sin texto alternativo ALT).`,
+        `Medición: ${audit.tracking.length ? audit.tracking.join(", ") : "Sin píxeles o etiquetas detectadas en el HTML"}.`
       ]
     : [
-        `No se pudo completar la lectura directa de ${sitio}: ${audit.motivo || "acceso restringido o sin URL"}.`,
-        "Conviene verificar disponibilidad HTTPS, tiempos de carga y etiquetas SEO/Open Graph en el servidor."
+        `No se pudo leer el HTML directamente (${audit.motivo || "sin acceso"}).`,
+        "Verifica disponibilidad HTTPS, velocidad de carga y etiquetas SEO básicas en el sitio."
       ];
 
-  const canalesIngresados = [
-    payload.instagramUrl && `Instagram (${payload.instagramUrl})`,
-    payload.facebookUrl && `Facebook (${payload.facebookUrl})`,
-    payload.tiktokUrl && `TikTok (${payload.tiktokUrl})`,
-    payload.linkedinUrl && `LinkedIn (${payload.linkedinUrl})`
-  ].filter(Boolean);
+  const enfoquePorTipo = {
+    "Tienda / Retail": [
+      "Claridad de catálogo, disponibilidad, promociones y fricción mínima hasta el checkout o contacto.",
+      "Optimización de fichas de producto, confianza de compra y recompra de clientes actuales."
+    ],
+    "Spa / Bienestar / Clínica": [
+      "Facilidad para agendar citas, confianza profesional, claridad de servicios/tratamientos y prueba social.",
+      "Seguimiento post-visita para fidelización y paquetes recurrentes."
+    ],
+    "Productor / Agro / Manufactura": [
+      "Presentación clara de ficha técnica, capacidad productiva, estándares de calidad y canales de cotización directa.",
+      "Estandarización de información de producto y trazabilidad para compradores o distribuidores."
+    ],
+    "Restaurante / Cafetería / Alimentos": [
+      "Carta/menú claro, pedidos directos o reservas rápidas y consistencia visual en redes locales.",
+      "Ofertas de recurrencia y fidelización en zona de cobertura."
+    ],
+    "Logística / Carga / Courier": [
+      "Claridad de rutas, tipos de envío, tiempos estimados y cotización rápida sin fricción.",
+      "Seguimiento de solicitudes y comunicación clara de requisitos operativos."
+    ],
+    "Servicios Profesionales / B2B": [
+      "Propuesta de valor clara, casos o respaldo profesional y llamado a la acción directo para diagnóstico o cotización.",
+      "Alineación entre sitio web, LinkedIn y canales de contacto comercial."
+    ]
+  };
+
+  const enfoqueNegocio = enfoquePorTipo[tipo] || [
+    `Diagnóstico adaptado a ${tipo} para "${payload.productoEstrella || "tu oferta principal"}".`,
+    `Alineación del mensaje con tu ubicación (${payload.ubicacionActual || "actual"}) y meta a 90 días (${payload.objetivoPrioritario || "crecimiento"}).`
+  ];
 
   return {
-    fuenteAnalisis: "AUDITORÍA WEB REAL + DIAGNÓSTICO ESTRUCTURADO",
-    resumenEjecutivo: `Diagnóstico para ${sitio} (${payload.tipoCliente} · ${payload.giroSector}) con enfoque en ${payload.ubicacionActual || "ubicación actual"} hacia ${payload.alcanceMercado || "el mercado objetivo"}. Objetivo a 90 días: ${payload.objetivoPrioritario || "crecimiento comercial y conversión"}.`,
+    fuenteAnalisis: "AUDITORÍA WEB DEL NEGOCIO",
+    resumenEjecutivo: `${nombre} (${tipo}) tiene un diagnóstico enfocado en su propia operación y presencia digital${payload.objetivoPrioritario ? `, priorizando: ${payload.objetivoPrioritario}` : ""}.`,
     auditoriaWeb: hallazgosWeb,
-    radarOportunidades: [
-      `Modo Radar: ${payload.radarCompradores}.`,
-      `Señales activas: ${[payload.senalesSugeridas, payload.senalesPersonalizadas].filter(Boolean).join(" · ")}.`,
-      `Competidores / referentes: ${[payload.competidorUno, payload.competidorDos].filter(Boolean).join(" y ") || "Sugerencia automática según sector y zona"}.`,
-      `Canales sociales ingresados: ${canalesIngresados.length ? canalesIngresados.join(", ") : "No especificados"}.`
-    ],
-    comercioExterior: [
-      `Módulo seleccionado: ${payload.moduloImpoExpo}.`,
-      `Producto estrella / margen: ${payload.productoEstrella || "Por precisar"}.`,
-      "Revisar requisitos documentales, costos logísticos puerta a puerta y márgenes netos antes de escalar."
-    ],
+    enfoqueNegocio,
     plan90Dias: [
-      "Días 1–30: Corregir puntos críticos de SEO técnico, etiquetas meta/H1, claridad de propuesta y medición (píxeles/analítica).",
-      "Días 31–60: Activar campañas y prospección alineadas con las señales comerciales, competidores y redes prioritarias.",
-      "Días 61–90: Optimizar oferta del producto estrella, seguimiento comercial y expansión según métricas de conversión."
+      "Días 1–30: Corregir SEO básico, claridad de propuesta en portada y medición de conversiones propias.",
+      "Días 31–60: Mejorar recorridos de contacto/compra/reserva y coherencia en los canales oficiales del negocio.",
+      "Días 61–90: Revisar métricas de conversión, ajustar ofertas principales y sostener los procesos que mejor respondan."
     ]
   };
 }
 
-async function generarAnalisisConGemini(payload, audit) {
-  if (!ai) {
-    return construirReporteRespaldo(payload, audit);
-  }
+async function generarConGemini(payload, audit) {
+  const base = construirReporteBase(payload, audit);
+  if (!ai) return base;
 
   const prompt = `
-Eres un consultor senior de auditoría web, marketing digital, estrategia comercial y comercio exterior.
-Analiza los datos reales de auditoría web y el perfil del cliente, y responde ÚNICAMENTE en JSON válido (sin markdown ni bloques \`\`\`) con esta estructura exacta:
+Eres un consultor de negocio y auditoría digital. Analiza ÚNICAMENTE el negocio del usuario según su tipo de negocio (NO hagas comparativas "vs" con terceros en el reporte del cliente).
+Responde SOLO en JSON válido con este formato exacto:
 {
-  "resumenEjecutivo": "string claro y directo en español (3-4 oraciones)",
-  "auditoriaWeb": ["string con hallazgo real 1", "string con hallazgo real 2", "string con hallazgo real 3", "string con hallazgo real 4"],
-  "radarOportunidades": ["string oportunidad/señal 1", "string oportunidad/señal 2", "string canales y competencia"],
-  "comercioExterior": ["string sobre impo/expo, producto estrella y márgenes"],
-  "plan90Dias": ["string accion dias 1-30", "string accion dias 31-60", "string accion dias 61-90"]
+  "resumenEjecutivo": "string",
+  "auditoriaWeb": ["string", "string", "string"],
+  "enfoqueNegocio": ["string", "string", "string"],
+  "plan90Dias": ["string días 1-30", "string días 31-60", "string días 61-90"]
 }
 
-Datos del cliente:
-${JSON.stringify({ ...payload, captura: payload.captura ? { name: payload.captura.name, type: payload.captura.type } : null })}
+Datos del negocio:
+${JSON.stringify({
+    nombreNegocio: payload.nombreNegocio,
+    tipoNegocio: payload.tipoNegocio,
+    urlSitioWeb: payload.urlSitioWeb,
+    ubicacionActual: payload.ubicacionActual,
+    productoEstrella: payload.productoEstrella,
+    objetivoPrioritario: payload.objetivoPrioritario,
+    alcanceMercado: payload.alcanceMercado,
+    canales: {
+      instagram: payload.instagramUrl,
+      facebook: payload.facebookUrl,
+      tiktok: payload.tiktokUrl,
+      linkedin: payload.linkedinUrl
+    }
+  })}
 
-Datos reales de auditoría web (HTTP + HTML):
+Auditoría web técnica:
 ${JSON.stringify(audit)}
 `.trim();
 
-  const parts = [{ text: prompt }];
-
-  if (payload.captura && payload.captura.dataUrl && typeof payload.captura.dataUrl === "string") {
-    const match = payload.captura.dataUrl.match(/^data:([^;]+);base64,(.+)$/);
-    if (match) {
-      parts.push({
-        inlineData: {
-          mimeType: match[1],
-          data: match[2]
-        }
-      });
-    }
-  }
-
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: parts,
-      config: {
-        responseMimeType: "application/json"
-      }
+      model: "gemini-2.5-flash-lite",
+      contents: prompt,
+      config: { responseMimeType: "application/json" }
     });
-
-    const rawText = (response.text || "").trim();
-    const parsed = JSON.parse(rawText);
-
+    const parsed = JSON.parse((response.text || "").trim());
     return {
-      fuenteAnalisis: "GEMINI AI + AUDITORÍA WEB REAL",
-      resumenEjecutivo: parsed.resumenEjecutivo || construirReporteRespaldo(payload, audit).resumenEjecutivo,
-      auditoriaWeb: Array.isArray(parsed.auditoriaWeb) ? parsed.auditoriaWeb : construirReporteRespaldo(payload, audit).auditoriaWeb,
-      radarOportunidades: Array.isArray(parsed.radarOportunidades) ? parsed.radarOportunidades : construirReporteRespaldo(payload, audit).radarOportunidades,
-      comercioExterior: Array.isArray(parsed.comercioExterior) ? parsed.comercioExterior : construirReporteRespaldo(payload, audit).comercioExterior,
-      plan90Dias: Array.isArray(parsed.plan90Dias) ? parsed.plan90Dias : construirReporteRespaldo(payload, audit).plan90Dias
+      fuenteAnalisis: "GEMINI AI · NEGOCIO PROPIO",
+      resumenEjecutivo: parsed.resumenEjecutivo || base.resumenEjecutivo,
+      auditoriaWeb: Array.isArray(parsed.auditoriaWeb) && parsed.auditoriaWeb.length ? parsed.auditoriaWeb : base.auditoriaWeb,
+      enfoqueNegocio: Array.isArray(parsed.enfoqueNegocio) && parsed.enfoqueNegocio.length ? parsed.enfoqueNegocio : base.enfoqueNegocio,
+      plan90Dias: Array.isArray(parsed.plan90Dias) && parsed.plan90Dias.length ? parsed.plan90Dias : base.plan90Dias
     };
-  } catch (err) {
-    const fallback = construirReporteRespaldo(payload, audit);
-    return {
-      ...fallback,
-      fuenteAnalisis: "AUDITORÍA WEB REAL (RESPALDO LOCAL)",
-      resumenEjecutivo: `${fallback.resumenEjecutivo} (Nota: Gemini no respondió en esta llamada: ${err && err.message ? err.message : "error de API"}).`
-    };
+  } catch (_err) {
+    return base;
   }
 }
 
 app.get("/health", (_req, res) => {
-  res.status(200).json({
-    ok: true,
-    service: "global-web-audit-pro",
-    geminiConfigured: Boolean(process.env.GEMINI_API_KEY)
-  });
+  res.status(200).json({ ok: true, service: "global-web-audit-pro" });
 });
 
-app.post("/api/diagnostico-integral", async (req, res) => {
+app.post("/api/diagnostico-negocio", async (req, res) => {
   try {
     const payload = req.body || {};
-    const auditoriaWebTecnica = await auditarSitioWebReal(payload.urlSitioWeb);
-    const reporte = await generarAnalisisConGemini(payload, auditoriaWebTecnica);
-
-    res.status(200).json({
-      ok: true,
-      auditoriaWebTecnica,
-      reporte
-    });
+    const audit = await auditarWebPropia(payload.urlSitioWeb);
+    const reporte = await generarConGemini(payload, audit);
+    res.status(200).json({ ok: true, reporte });
   } catch (err) {
-    res.status(500).json({
-      ok: false,
-      error: err && err.message ? err.message : "Error interno al generar el diagnóstico."
-    });
+    res.status(500).json({ ok: false, error: err && err.message ? err.message : "Error interno." });
   }
 });
 
@@ -284,5 +222,5 @@ app.get("*", (_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`GLOBAL WEB AUDIT PRO escuchando en el puerto ${PORT}`);
+  console.log(`GLOBAL WEB AUDIT PRO escuchando en puerto ${PORT}`);
 });

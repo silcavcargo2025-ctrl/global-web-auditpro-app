@@ -1,7 +1,7 @@
 {
   "name": "global-web-audit-pro",
-  "version": "1.3.0",
-  "description": "Auditoría web automatizada con GLOBAL WEB AUDIT PRO y Gemini API",
+  "version": "2.1.0",
+  "description": "Plataforma de auditoría web y diagnóstico de negocio con Gemini API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
