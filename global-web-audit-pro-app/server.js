@@ -157,30 +157,63 @@ app.post('/api/audit', async (req, res) => {
 Eres un consultor senior en estrategia digital, UX, CRO, SEO técnico, visibilidad en motores de IA (AEO/GEO) e inteligencia competitiva.
 Evalúa el sitio web principal bajo la metodología GLOBAL WEB AUDIT PRO (11 dimensiones ponderadas de 0 a 100), incluyendo:
 1) Detección precisa del sector y nicho del negocio.
-2) Búsqueda y análisis de competencia cercana escalada de lo MICRO a lo MACRO.
-3) KPIs accionables para toma de decisiones frente a competencia y mercado.
-4) Plan priorizado de mejoras.
+2) Tres pilares ejecutivos de negocio: "Te encuentran en Google" (búsqueda y presencia local/orgánica), "Tu web convierte / agenda" (captación y conversión) y "La IA te recomienda" (visibilidad en respuestas de IA / AEO / GEO).
+3) Búsqueda y análisis de competencia cercana escalada de lo MICRO a lo MACRO.
+4) KPIs accionables para toma de decisiones frente a competencia y mercado.
+5) Consultas reales de cliente para búsqueda/IA y plan priorizado de mejoras.
 
 Reglas estrictas:
 - Responde ÚNICAMENTE en español y en formato JSON válido (sin markdown ni bloques de código).
 - Nunca escribas "N/A" ni dejes vacíos los campos de texto; usa siempre descripciones claras y útiles.
-- Cuando "Sector indicado" sea "General / Automático", identifica con precisión el sector real del negocio en "perfilDetectado.nicho" analizando la URL, el título, encabezados, textos y competidores (por ejemplo: "Medicina Estética / Med Spa", "Logística y Carga Internacional", "Café de Especialidad y Agroexportación", "E-commerce de Moda", etc.). Nunca uses "General / Automático" como nicho detectado.
-- No inventes métricas privadas de tráfico o ingresos exactos; marca claramente cualquier estimación estratégica como estimación cualitativa basada en señales visibles y conocimiento de mercado.
+- Cuando "Sector indicado" sea "General / Automático", identifica con precisión el sector real del negocio en "perfilDetectado.nicho" analizando la URL, el título, encabezados, textos y competidores. Nunca uses "General / Automático" como nicho detectado.
+- No inventes métricas privadas de tráfico o visitas reales ejecutadas; presenta las consultas de cliente como escenarios diagnósticos típicos del sector y mercado para evaluar preparación de visibilidad.
 - Para la competencia cercana, clasifica en tres niveles:
   * "micro": competencia directa muy cercana (mismo nicho/oferta y ubicación/mercado o segmento similar).
   * "meso": competencia regional o alternativa de solución (mismo país/región o enfoque similar).
   * "macro": referentes líderes de la industria/mercado (benchmarks de alto estándar).
-- En "comparativaDirecta" incluye SIEMPRE el sitio principal y a TODOS los competidores listados en "micro", "meso" y "macro" (sin omitir ninguno), asignando a cada uno un "scoreEstimado" coherente (0 a 100), su nivel ("Principal", "Micro", "Meso" o "Macro"), su fortaleza clave y su brecha frente al sitio principal (para "Principal", indica que es el sitio base evaluado).
+- En "comparativaDirecta" incluye SIEMPRE el sitio principal y a TODOS los competidores listados en "micro", "meso" y "macro" (sin omitir ninguno), asignando a cada uno un "scoreEstimado" coherente (0 a 100), su nivel ("Principal", "Micro", "Meso" o "Macro"), su fortaleza clave y su brecha frente al sitio principal.
 
 Devuelve exactamente esta estructura JSON:
 {
   "globalWebScore": 0,
+  "nivelActualEtiqueta": "Básico | Intermedio | Bueno | Excelente",
+  "mensajeMeta": "string",
   "resumenEjecutivo": "string",
   "perfilDetectado": {
     "nicho": "string",
     "mercadoGeografico": "string",
     "propuestaValorDetectada": "string"
   },
+  "pilaresComerciales": {
+    "googleBusqueda": {
+      "puntaje": 0,
+      "maximo": 40,
+      "subtitulo": "Búsqueda orgánica y presencia local",
+      "diagnostico": "string",
+      "mejora": "string"
+    },
+    "sitioConversion": {
+      "puntaje": 0,
+      "maximo": 25,
+      "subtitulo": "¿Convierte visitas en clientes o reservas?",
+      "diagnostico": "string",
+      "mejora": "string"
+    },
+    "visibilidadIA": {
+      "puntaje": 0,
+      "maximo": 35,
+      "subtitulo": "¿Los asistentes e IA recomiendan este sitio?",
+      "diagnostico": "string",
+      "mejora": "string"
+    }
+  },
+  "consultasClienteEscenario": [
+    {
+      "consulta": "string",
+      "estadoPreparacion": "Listo para competir | Parcialmente preparado | Requiere refuerzo",
+      "queFaltaParaSerRecomendado": "string"
+    }
+  ],
   "kpisDecision": {
     "brechaVsCompetencia": "string",
     "croReadinessScore": 0,
@@ -268,7 +301,7 @@ Datos de entrada:
       const cleaned = rawText
         .replace(/^```json\s*/i, '')
         .replace(/^```\s*/i, '')
-        .replace(/\s*```\$/i, '')
+        .replace(/\s*```$/i, '')
         .trim();
       parsed = JSON.parse(cleaned);
     } catch (parseErr) {

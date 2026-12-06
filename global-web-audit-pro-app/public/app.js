@@ -117,12 +117,85 @@ function renderAudit(payload) {
       ? `${cleanTextOrFallback(detectedSector || audit?.perfilDetectado?.nicho, 'Sector identificado')} (Auto-detectado)`
       : sector;
 
+  const scoreNum = Math.max(0, Math.min(100, Number(audit.globalWebScore) || 65));
+  const tierDefault =
+    scoreNum >= 85 ? 'Excelente' : scoreNum >= 70 ? 'Bueno' : scoreNum >= 50 ? 'Intermedio' : 'Básico';
+
   document.getElementById('auditedUrlTitle').textContent = url;
   document.getElementById('auditedMeta').textContent =
     `Sector: ${sectorLabel} · Generado: ${new Date(generatedAt).toLocaleString()}${fromCache ? ' · (Caché activa)' : ''}`;
   document.getElementById('executiveSummary').textContent =
     cleanTextOrFallback(audit.resumenEjecutivo, 'Diagnóstico estratégico completado.');
-  document.getElementById('globalScore').textContent = `${audit.globalWebScore ?? '--'}/100`;
+  document.getElementById('globalScore').textContent = `${scoreNum}/100`;
+  document.getElementById('scoreTierLabel').textContent =
+    cleanTextOrFallback(audit.nivelActualEtiqueta, tierDefault);
+  document.getElementById('scoreGoalText').textContent =
+    cleanTextOrFallback(audit.mensajeMeta, 'Meta recomendada: alcanzar 85+/100 frente a la competencia');
+  document.getElementById('scoreMarker').style.left = `${scoreNum}%`;
+
+  const pilares = audit.pilaresComerciales || {};
+  const pGoogle = pilares.googleBusqueda || {};
+  const pWeb = pilares.sitioConversion || {};
+  const pIa = pilares.visibilidadIA || {};
+
+  const pillarsList = [
+    {
+      titulo: 'Te encuentran en Google',
+      sub: cleanTextOrFallback(pGoogle.subtitulo, 'Búsqueda orgánica y presencia local'),
+      val: Number(pGoogle.puntaje) || 28,
+      max: Number(pGoogle.maximo) || 40,
+      diag: cleanTextOrFallback(pGoogle.diagnostico, 'Evalúa señales de indexación, estructura y relevancia en búsquedas.'),
+      mejora: cleanTextOrFallback(pGoogle.mejora, 'Optimiza títulos, descripciones, palabras clave locales y estructura de contenidos.'),
+    },
+    {
+      titulo: 'Tu web convierte / agenda',
+      sub: cleanTextOrFallback(pWeb.subtitulo, '¿Convierte visitas en clientes o reservas?'),
+      val: Number(pWeb.puntaje) || 18,
+      max: Number(pWeb.maximo) || 25,
+      diag: cleanTextOrFallback(pWeb.diagnostico, 'Evalúa claridad de propuesta de valor, llamados a la acción y confianza.'),
+      mejora: cleanTextOrFallback(pWeb.mejora, 'Haz visibles los botones de contacto/reserva y muestra pruebas reales de clientes.'),
+    },
+    {
+      titulo: 'La IA te recomienda',
+      sub: cleanTextOrFallback(pIa.subtitulo, 'Visibilidad en motores de respuesta e IA (AEO / GEO)'),
+      val: Number(pIa.puntaje) || 20,
+      max: Number(pIa.maximo) || 35,
+      diag: cleanTextOrFallback(pIa.diagnostico, 'Evalúa qué tan fácil es para una IA entender tu oferta y citarte.'),
+      mejora: cleanTextOrFallback(pIa.mejora, 'Agrega respuestas claras a preguntas frecuentes, datos estructurados y autoridad temática.'),
+    },
+  ];
+
+  document.getElementById('pillarsGrid').innerHTML = pillarsList
+    .map((p) => {
+      const pct = Math.max(0, Math.min(100, Math.round((p.val / (p.max || 1)) * 100)));
+      const color = getScoreColor(pct);
+      return `
+        <div class="pillar-card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+            <strong>${p.titulo}</strong>
+            <span style="font-size:20px;font-weight:800;color:${color};">${p.val} / ${p.max}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">${p.sub}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+          <div class="kpi-desc">${p.diag}</div>
+          <div class="kpi-fix"><strong>Mejora clave:</strong> ${p.mejora}</div>
+        </div>`;
+    })
+    .join('');
+
+  const queries = Array.isArray(audit.consultasClienteEscenario) ? audit.consultasClienteEscenario : [];
+  document.getElementById('queriesBody').innerHTML = queries.length
+    ? queries
+        .map(
+          (q) => `
+          <tr>
+            <td><strong>${cleanTextOrFallback(q.consulta, 'Consulta del sector')}</strong></td>
+            <td>${cleanTextOrFallback(q.estadoPreparacion, 'Requiere refuerzo')}</td>
+            <td>${cleanTextOrFallback(q.queFaltaParaSerRecomendado, 'Reforzar autoridad temática y respuestas directas.')}</td>
+          </tr>`
+        )
+        .join('')
+    : `<tr><td>Mejor opción en ${sectorLabel}</td><td>Requiere refuerzo</td><td>Reforzar claridad de oferta, reseñas y estructura semántica.</td></tr>`;
 
   const kpis = audit.kpisDecision || {};
   const croScore = Number(kpis.croReadinessScore) || 70;
@@ -182,7 +255,7 @@ function renderAudit(payload) {
     <strong>Riesgo comercial principal:</strong> ${cleanTextOrFallback(kpis.riesgoComercialPrincipal, 'Oportunidad de fortalecer captación y visibilidad orgánica.')}
   `;
 
-  const allCompetitors = buildAllCompetitorsList(audit, url, audit.globalWebScore);
+  const allCompetitors = buildAllCompetitorsList(audit, url, scoreNum);
 
   document.getElementById('compChart').innerHTML = allCompetitors.length
     ? allCompetitors
@@ -298,7 +371,9 @@ function renderAudit(payload) {
 function buildMarkdownReport(payload) {
   const { audit, url, sector, detectedSector, generatedAt } = payload;
   const kpis = audit.kpisDecision || {};
+  const pilares = audit.pilaresComerciales || {};
   const sectorLabel = sector === 'General / Automático' ? (detectedSector || sector) : sector;
+
   return [
     `# GLOBAL WEB AUDIT PRO — Reporte Ejecutivo`,
     `- **URL auditada:** ${url}`,
@@ -308,6 +383,11 @@ function buildMarkdownReport(payload) {
     ``,
     `## Resumen Ejecutivo`,
     audit.resumenEjecutivo || '',
+    ``,
+    `## 3 Pilares Comerciales`,
+    `- **Te encuentran en Google:** ${pilares.googleBusqueda?.puntaje ?? '--'}/${pilares.googleBusqueda?.maximo ?? 40} — ${pilares.googleBusqueda?.mejora || ''}`,
+    `- **Tu web convierte / agenda:** ${pilares.sitioConversion?.puntaje ?? '--'}/${pilares.sitioConversion?.maximo ?? 25} — ${pilares.sitioConversion?.mejora || ''}`,
+    `- **La IA te recomienda:** ${pilares.visibilidadIA?.puntaje ?? '--'}/${pilares.visibilidadIA?.maximo ?? 35} — ${pilares.visibilidadIA?.mejora || ''}`,
     ``,
     `## KPIs de Decisión`,
     `- **Brecha vs. Competencia:** ${cleanTextOrFallback(kpis.brechaVsCompetencia, 'Evaluada')}`,
@@ -334,6 +414,18 @@ document.getElementById('downloadMdBtn').addEventListener('click', () => {
 
 document.getElementById('printPdfBtn').addEventListener('click', () => window.print());
 
+document.getElementById('copySummaryBtn').addEventListener('click', async () => {
+  if (!latestPayload) return;
+  const { audit, url } = latestPayload;
+  const txt = `Auditoría Web (${url}) — Score: ${audit.globalWebScore}/100\n${audit.resumenEjecutivo || ''}`;
+  try {
+    await navigator.clipboard.writeText(txt);
+    alert('Resumen ejecutivo copiado al portapapeles.');
+  } catch {
+    alert(txt);
+  }
+});
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   hideError();
@@ -346,12 +438,12 @@ form.addEventListener('submit', async (e) => {
 
     setTimeout(() => {
       if (!submitBtn.disabled) return;
-      setProgress('Paso 2/3: Analizando competencia micro → meso → macro y KPIs...');
+      setProgress('Paso 2/3: Evaluando pilares (Google, Conversión, IA) y competencia micro → macro...');
     }, 1800);
 
     setTimeout(() => {
       if (!submitBtn.disabled) return;
-      setProgress('Paso 3/3: Generando gráficos comparativos y mejoras por punto...');
+      setProgress('Paso 3/3: Calculando KPIs, gráficos comparativos y mejoras por punto...');
     }, 4200);
 
     const res = await fetch('/api/audit', {
