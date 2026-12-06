@@ -1,3 +1,5 @@
+const STORAGE_KEY = 'gwap_ops_records_v1';
+
 const form = document.getElementById('auditForm');
 const urlInput = document.getElementById('urlInput');
 const sectorInput = document.getElementById('sectorInput');
@@ -8,13 +10,16 @@ const progressBox = document.getElementById('progressBox');
 const errorBox = document.getElementById('errorBox');
 const resultsSection = document.getElementById('resultsSection');
 
+const viewAudit = document.getElementById('viewAudit');
+const viewOps = document.getElementById('viewOps');
+const tabAuditBtn = document.getElementById('tabAuditBtn');
+const tabOpsBtn = document.getElementById('tabOpsBtn');
+
 let latestPayload = null;
 
 function bindEvent(id, eventName, handler) {
   const el = document.getElementById(id);
-  if (el) {
-    el.addEventListener(eventName, handler);
-  }
+  if (el) el.addEventListener(eventName, handler);
 }
 
 function setText(id, text) {
@@ -62,6 +67,84 @@ function cleanTextOrFallback(val, fallback) {
     return fallback;
   }
   return trimmed;
+}
+
+function switchTab(tab) {
+  if (tab === 'ops') {
+    if (viewAudit) viewAudit.classList.add('hidden');
+    if (viewOps) viewOps.classList.remove('hidden');
+    if (tabAuditBtn) tabAuditBtn.classList.remove('active');
+    if (tabOpsBtn) tabOpsBtn.classList.add('active');
+    renderOpsDashboard();
+  } else {
+    if (viewOps) viewOps.classList.add('hidden');
+    if (viewAudit) viewAudit.classList.remove('hidden');
+    if (tabOpsBtn) tabOpsBtn.classList.remove('active');
+    if (tabAuditBtn) tabAuditBtn.classList.add('active');
+  }
+}
+
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRecords(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch (e) {
+    console.warn('No se pudo guardar en localStorage:', e);
+  }
+  updateOpsBadge();
+}
+
+function updateOpsBadge() {
+  const list = loadRecords();
+  setText('opsCountBadge', String(list.length));
+}
+
+function upsertAuditRecord(payload) {
+  const list = loadRecords();
+  const audit = payload.audit || {};
+  const nichoFallback = audit.perfilDetectado ? audit.perfilDetectado.nicho : '';
+  const sectorLabel =
+    payload.sector === 'General / Automático'
+      ? cleanTextOrFallback(payload.detectedSector || nichoFallback, 'Sector identificado')
+      : payload.sector;
+
+  const score = Math.max(0, Math.min(100, Number(audit.globalWebScore) || 0));
+  const risk = cleanTextOrFallback(
+    audit.kpisDecision ? audit.kpisDecision.riesgoComercialPrincipal : '',
+    'Optimizar conversión y visibilidad orgánica'
+  );
+
+  const idx = list.findIndex((r) => r.url === payload.url);
+  const existing = idx !== -1 ? list[idx] : null;
+
+  const record = {
+    id: existing ? existing.id : 'rec_' + Date.now(),
+    url: payload.url,
+    sector: sectorLabel,
+    score: score,
+    gapTo85: Math.max(0, 85 - score),
+    risk: risk,
+    status: existing ? existing.status : 'Nuevo diagnóstico',
+    note: existing ? existing.note : '',
+    updatedAt: payload.generatedAt || new Date().toISOString(),
+    payload: payload
+  };
+
+  if (idx !== -1) {
+    list[idx] = record;
+  } else {
+    list.unshift(record);
+  }
+  saveRecords(list);
 }
 
 function renderBarRow(label, sublabel, score, max) {
@@ -173,8 +256,12 @@ function renderLevelCard(items, tag, extraKey, mejoraNivel) {
   );
 }
 
-function renderAudit(payload) {
+function renderAudit(payload, skipPersist) {
   latestPayload = payload;
+  if (!skipPersist) {
+    upsertAuditRecord(payload);
+  }
+
   const audit = payload.audit || {};
   const url = payload.url || '';
   const sector = payload.sector || 'General / Automático';
@@ -481,6 +568,139 @@ function renderAudit(payload) {
   if (resultsSection) resultsSection.classList.remove('hidden');
 }
 
+function renderOpsDashboard() {
+  const list = loadRecords();
+  const filterEl = document.getElementById('opsFilterStatus');
+  const filterVal = filterEl ? filterEl.value : 'ALL';
+
+  const total = list.length;
+  const avgScore = total
+    ? Math.round(list.reduce((acc, r) => acc + (Number(r.score) || 0), 0) / total)
+    : 0;
+  const avgGap = total
+    ? Math.round(list.reduce((acc, r) => acc + (Number(r.gapTo85) || 0), 0) / total)
+    : 0;
+  const activePipeline = list.filter(
+    (r) => r.status === 'Propuesta enviada' || r.status === 'En cierre' || r.status === 'Cliente cerrado'
+  ).length;
+
+  setHtml(
+    'opsSummaryGrid',
+    '<div class="ops-card">' +
+      '<div class="kpi-label">Sitios Auditados en Cartera</div>' +
+      '<div class="kpi-val">' + total + '</div>' +
+      '<div class="kpi-desc">Historial guardado localmente en este navegador para seguimiento continuo.</div>' +
+    '</div>' +
+    '<div class="ops-card">' +
+      '<div class="kpi-label">Score Promedio de Cartera</div>' +
+      '<div class="kpi-val" style="color:' + getScoreColor(avgScore) + ';">' + avgScore + '/100</div>' +
+      '<div class="kpi-desc">Nivel medio de salud digital y competitiva de los sitios analizados.</div>' +
+    '</div>' +
+    '<div class="ops-card">' +
+      '<div class="kpi-label">Brecha Promedio vs. Meta 85</div>' +
+      '<div class="kpi-val" style="color:#a5b4fc;">' + avgGap + ' pts</div>' +
+      '<div class="kpi-desc">Oportunidad media de mejora para llevar cada cuenta al nivel excelente.</div>' +
+    '</div>' +
+    '<div class="ops-card">' +
+      '<div class="kpi-label">Cuentas en Gestión Comercial</div>' +
+      '<div class="kpi-val" style="color:#22c55e;">' + activePipeline + '</div>' +
+      '<div class="kpi-desc">Prospectos con propuesta enviada, en negociación de cierre o cerrados.</div>' +
+    '</div>'
+  );
+
+  const filtered = filterVal === 'ALL' ? list : list.filter((r) => r.status === filterVal);
+  const statuses = [
+    'Nuevo diagnóstico',
+    'Reporte enviado',
+    'Propuesta enviada',
+    'En cierre',
+    'Cliente cerrado'
+  ];
+
+  setHtml(
+    'opsTableBody',
+    filtered.length
+      ? filtered
+          .map((r) => {
+            const optionsHtml = statuses
+              .map(
+                (st) =>
+                  '<option value="' + st + '"' + (r.status === st ? ' selected' : '') + '>' + st + '</option>'
+              )
+              .join('');
+
+            return (
+              '<tr>' +
+                '<td><strong>' + r.url + '</strong><div style="font-size:11px;color:var(--muted);">' +
+                  new Date(r.updatedAt).toLocaleString() +
+                '</div></td>' +
+                '<td>' + r.sector + '</td>' +
+                '<td><strong style="color:' + getScoreColor(r.score) + ';">' + r.score + '/100</strong>' +
+                  '<div style="font-size:11px;color:var(--muted);">Faltan ' + r.gapTo85 + ' pts para 85</div></td>' +
+                '<td style="max-width:260px;font-size:13px;">' + r.risk + '</td>' +
+                '<td><select class="ops-status-sel" data-id="' + r.id + '">' + optionsHtml + '</select></td>' +
+                '<td><input class="ops-note-inp" data-id="' + r.id + '" type="text" value="' +
+                  String(r.note || '').replace(/"/g, '&quot;') +
+                  '" placeholder="Agregar nota..." /></td>' +
+                '<td style="white-space:nowrap;">' +
+                  '<button type="button" class="small secondary ops-open-btn" data-id="' + r.id + '">Ver reporte</button> ' +
+                  '<button type="button" class="small danger ops-del-btn" data-id="' + r.id + '">Quitar</button>' +
+                '</td>' +
+              '</tr>'
+            );
+          })
+          .join('')
+      : '<tr><td colspan="7" style="color:var(--muted);">No hay auditorías registradas en este filtro. Ejecuta una auditoría en la primera pestaña para poblar tu tablero.</td></tr>'
+  );
+
+  document.querySelectorAll('.ops-status-sel').forEach((sel) => {
+    sel.addEventListener('change', (e) => {
+      const id = e.target.getAttribute('data-id');
+      const records = loadRecords();
+      const target = records.find((item) => item.id === id);
+      if (target) {
+        target.status = e.target.value;
+        saveRecords(records);
+        renderOpsDashboard();
+      }
+    });
+  });
+
+  document.querySelectorAll('.ops-note-inp').forEach((inp) => {
+    inp.addEventListener('change', (e) => {
+      const id = e.target.getAttribute('data-id');
+      const records = loadRecords();
+      const target = records.find((item) => item.id === id);
+      if (target) {
+        target.note = e.target.value;
+        saveRecords(records);
+      }
+    });
+  });
+
+  document.querySelectorAll('.ops-open-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const id = e.target.getAttribute('data-id');
+      const records = loadRecords();
+      const target = records.find((item) => item.id === id);
+      if (target && target.payload) {
+        switchTab('audit');
+        renderAudit(target.payload, true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  });
+
+  document.querySelectorAll('.ops-del-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const id = e.target.getAttribute('data-id');
+      const remaining = loadRecords().filter((item) => item.id !== id);
+      saveRecords(remaining);
+      renderOpsDashboard();
+    });
+  });
+}
+
 function buildMarkdownReport(payload) {
   const audit = payload.audit || {};
   const url = payload.url || '';
@@ -544,6 +764,43 @@ function buildMarkdownReport(payload) {
   ].join('\n');
 }
 
+bindEvent('tabAuditBtn', 'click', () => switchTab('audit'));
+bindEvent('tabOpsBtn', 'click', () => switchTab('ops'));
+bindEvent('goToOpsBtn', 'click', () => switchTab('ops'));
+bindEvent('newAuditFromOpsBtn', 'click', () => {
+  switchTab('audit');
+  if (urlInput) urlInput.focus();
+});
+bindEvent('opsFilterStatus', 'change', () => renderOpsDashboard());
+
+bindEvent('exportCsvBtn', 'click', () => {
+  const list = loadRecords();
+  if (!list.length) {
+    alert('Aún no hay auditorías guardadas para exportar.');
+    return;
+  }
+  const rows = [
+    ['URL', 'Sector', 'Score', 'Brecha_Meta_85', 'Estado', 'Nota', 'Fecha'],
+    ...list.map((r) => [
+      r.url,
+      r.sector,
+      r.score,
+      r.gapTo85,
+      r.status,
+      r.note || '',
+      r.updatedAt
+    ])
+  ];
+  const csv = rows
+    .map((cols) => cols.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(','))
+    .join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cartera-auditorias-' + Date.now() + '.csv';
+  a.click();
+});
+
 bindEvent('downloadMdBtn', 'click', () => {
   if (!latestPayload) return;
   const md = buildMarkdownReport(latestPayload);
@@ -595,7 +852,7 @@ if (form) {
 
       setTimeout(() => {
         if (!submitBtn || !submitBtn.disabled) return;
-        setProgress('Paso 3/3: Calculando KPIs, gráficos comparativos y mejoras por punto...');
+        setProgress('Paso 3/3: Calculando KPIs, gráficos comparativos y guardando en el Centro Operativo...');
       }, 4200);
 
       const res = await fetch('/api/audit', {
@@ -614,7 +871,7 @@ if (form) {
         return;
       }
 
-      renderAudit(data);
+      renderAudit(data, false);
     } catch (err) {
       showError('No se pudo conectar con el servidor de auditoría.');
     } finally {
@@ -623,3 +880,5 @@ if (form) {
     }
   });
 }
+
+updateOpsBadge();

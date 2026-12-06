@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GLOBAL WEB AUDIT PRO — Auditoría Web y Competitiva</title>
+  <title>GLOBAL WEB AUDIT PRO — Consola de Auditoría y Control Comercial</title>
   <style>
     :root {
       --bg: #070b14;
@@ -13,6 +13,7 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
       --good: #22c55e;
       --warn: #f59e0b;
       --bad: #ef4444;
@@ -25,23 +26,66 @@
       color: var(--text);
       line-height: 1.5;
     }
-    .container {
-      max-width: 1140px;
+    .topbar {
+      background: #090e1a;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 32px 20px 64px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.3px;
     }
     .badge {
       display: inline-block;
-      background: rgba(99, 102, 241, 0.16);
+      background: var(--accent-soft);
       color: #a5b4fc;
       border: 1px solid rgba(99, 102, 241, 0.35);
-      padding: 4px 12px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
     }
-    h1 { margin: 14px 0 8px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
-    .subtitle { color: var(--muted); max-width: 780px; margin: 0 0 26px; }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+    }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -64,7 +108,7 @@
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     input, select {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 10px;
       border: 1px solid #334155;
       background: #090e1a;
@@ -72,7 +116,7 @@
       font-size: 14px;
     }
     button {
-      padding: 12px 20px;
+      padding: 11px 18px;
       border-radius: 10px;
       border: none;
       background: var(--accent);
@@ -82,7 +126,9 @@
       cursor: pointer;
     }
     button.secondary { background: #1e293b; border: 1px solid #334155; }
-    .hidden { display: none; }
+    button.small { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    button.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .hidden { display: none !important; }
     .error-box, .progress-box {
       margin-top: 16px;
       padding: 14px 16px;
@@ -107,13 +153,44 @@
       gap: 16px;
     }
     .score-num { font-size: 46px; font-weight: 800; color: #a5b4fc; line-height: 1; }
-    .kpi-grid {
+    .scale-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .scale-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--bad) 0%, var(--warn) 45%, var(--good) 85%);
+      margin: 12px 0 8px;
+    }
+    .scale-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
+    }
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .ops-grid, .pillars-grid, .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 14px;
       margin-top: 14px;
     }
-    .kpi-card {
+    .ops-card, .pillar-card, .kpi-card {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -123,7 +200,7 @@
       gap: 8px;
     }
     .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 22px; font-weight: 800; }
+    .kpi-val { font-size: 24px; font-weight: 800; }
     .kpi-desc { font-size: 13px; color: #cbd5e1; }
     .kpi-fix {
       font-size: 12px;
@@ -178,6 +255,17 @@
       font-size: 12px;
       color: #93c5fd;
     }
+    .cta-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(34, 197, 94, 0.12));
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td {
       text-align: left;
@@ -188,129 +276,251 @@
     th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
     @media (max-width: 780px) { .form-grid, .comp-grid { grid-template-columns: 1fr; } }
     @media print {
-      .no-print { display: none !important; }
+      .no-print, .topbar { display: none !important; }
       body { background: #fff; color: #111; }
-      .panel, .kpi-card, .level-card, .dim-card { background: #fff; color: #111; border-color: #cbd5e1; }
+      .panel, .kpi-card, .pillar-card, .level-card, .dim-card, .scale-box, .cta-box, .ops-card {
+        background: #fff;
+        color: #111;
+        border-color: #cbd5e1;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <span class="badge">GLOBAL WEB AUDIT PRO V1.2</span>
-    <h1>Auditoría Web y Competitiva en Segundos</h1>
-    <p class="subtitle">
-      Diagnóstico en 11 dimensiones, detección automática de sector, competencia cercana de lo micro a lo macro,
-      KPIs fáciles de interpretar, gráficos comparativos y mejoras accionables en cada punto.
-    </p>
-
-    <form id="auditForm" class="panel no-print">
-      <div class="form-grid">
-        <div>
-          <label for="urlInput">URL del sitio web a auditar</label>
-          <input id="urlInput" type="text" placeholder="[https://ejemplo.com](https://ejemplo.com)" required />
-        </div>
-        <div>
-          <label for="sectorInput">Sector (opcional)</label>
-          <select id="sectorInput">
-            <option value="General / Automático">General / Automático</option>
-            <option value="E-commerce / Retail">E-commerce / Retail</option>
-            <option value="Salud / Estética / Bienestar">Salud / Estética / Bienestar</option>
-            <option value="Logística / Comercio Exterior">Logística / Comercio Exterior</option>
-            <option value="Servicios B2B / Consultoría">Servicios B2B / Consultoría</option>
-            <option value="Alimentos / Bebidas / Specialty">Alimentos / Bebidas / Specialty</option>
-          </select>
-        </div>
-        <button id="submitBtn" type="submit">Analizar Web</button>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>GLOBAL WEB AUDIT PRO</span>
+        <span class="badge">LIVE CONSOLE V1.3</span>
       </div>
-
-      <div class="comp-grid">
-        <div>
-          <label for="comp1Input">Competidor directo opcional #1 (URL)</label>
-          <input id="comp1Input" type="text" placeholder="Si lo dejas vacío, se sugiere automáticamente" />
-        </div>
-        <div>
-          <label for="comp2Input">Competidor / referente opcional #2 (URL)</label>
-          <input id="comp2Input" type="text" placeholder="Si lo dejas vacío, se sugiere automáticamente" />
-        </div>
-      </div>
-
-      <div id="progressBox" class="progress-box hidden"></div>
-      <div id="errorBox" class="error-box hidden"></div>
-    </form>
-
-    <div id="resultsSection" class="hidden">
-      <div class="panel">
-        <div class="score-header">
-          <div>
-            <div id="auditedMeta" style="font-size:13px;color:var(--muted);"></div>
-            <h2 id="auditedUrlTitle" style="margin:4px 0 8px;"></h2>
-            <p id="executiveSummary" style="margin:0;color:var(--muted);"></p>
-          </div>
-          <div style="text-align:right;">
-            <div class="kpi-label">GLOBAL WEB SCORE</div>
-            <div id="globalScore" class="score-num">--</div>
-          </div>
-        </div>
-        <div class="no-print" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-          <button id="downloadMdBtn" type="button" class="secondary">Descargar reporte (.MD)</button>
-          <button id="printPdfBtn" type="button" class="secondary">Imprimir / Guardar PDF</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3 style="margin-top:0;">KPIs para Toma de Decisiones (Qué Significan y Cómo Mejorarlos)</h3>
-        <div id="kpiGrid" class="kpi-grid"></div>
-        <div id="decisionNotes" style="margin-top:14px;font-size:14px;color:var(--muted);"></div>
-      </div>
-
-      <div class="panel">
-        <h3 style="margin-top:0;">Gráfico Comparativo de Puntajes Frente a Toda la Competencia</h3>
-        <div id="compChart"></div>
-      </div>
-
-      <div class="panel">
-        <h3 style="margin-top:0;">Competencia Cercana: De lo Micro a lo Macro (y Qué Mejorar en Cada Nivel)</h3>
-        <div id="levelsGrid" class="levels-grid"></div>
-        <h4 style="margin:20px 0 10px;">Tabla Comparativa Frente a Toda la Competencia</h4>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Sitio / Competidor</th>
-                <th>Nivel</th>
-                <th>Score</th>
-                <th>Fortaleza Clave</th>
-                <th>Brecha vs. Principal</th>
-              </tr>
-            </thead>
-            <tbody id="compTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3 style="margin-top:0;">Gráfico y Diagnóstico por Dimensión (con Mejora en Cada Punto)</h3>
-        <div id="dimensionsGrid" class="dim-grid"></div>
-      </div>
-
-      <div class="panel">
-        <h3 style="margin-top:0;">Matriz de Prioridad y Plan de Acción</h3>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Mejora</th>
-                <th>Cuadrante</th>
-                <th>Impacto</th>
-                <th>Esfuerzo</th>
-                <th>Horizonte</th>
-              </tr>
-            </thead>
-            <tbody id="matrixBody"></tbody>
-          </table>
-        </div>
-      </div>
+      <nav class="nav-tabs">
+        <button id="tabAuditBtn" type="button" class="tab-btn active">Diagnóstico Web &amp; Competencia</button>
+        <button id="tabOpsBtn" type="button" class="tab-btn">Centro Operativo &amp; Clientes (<span id="opsCountBadge">0</span>)</button>
+      </nav>
     </div>
+  </header>
+
+  <div class="container">
+    <!-- VISTA 1: AUDITORÍA Y DASHBOARD DE DIAGNÓSTICO -->
+    <section id="viewAudit">
+      <form id="auditForm" class="panel no-print">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+          <div>
+            <h1 style="margin:0;font-size:24px;">Consola de Auditoría Web y Competitiva</h1>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:14px;">
+              Analiza cualquier sitio en 11 dimensiones, compara contra competencia micro → macro y guarda el caso en tu centro operativo.
+            </p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="urlInput">URL del sitio web a auditar</label>
+            <input id="urlInput" type="text" placeholder="https://ejemplo.com" required />
+          </div>
+          <div>
+            <label for="sectorInput">Sector (opcional)</label>
+            <select id="sectorInput">
+              <option value="General / Automático">General / Automático</option>
+              <option value="E-commerce / Retail">E-commerce / Retail</option>
+              <option value="Salud / Estética / Bienestar">Salud / Estética / Bienestar</option>
+              <option value="Logística / Comercio Exterior">Logística / Comercio Exterior</option>
+              <option value="Servicios B2B / Consultoría">Servicios B2B / Consultoría</option>
+              <option value="Alimentos / Bebidas / Specialty">Alimentos / Bebidas / Specialty</option>
+            </select>
+          </div>
+          <button id="submitBtn" type="submit">Analizar Web</button>
+        </div>
+
+        <div class="comp-grid">
+          <div>
+            <label for="comp1Input">Competidor directo opcional #1 (URL)</label>
+            <input id="comp1Input" type="text" placeholder="Si lo dejas vacío, se sugiere automáticamente" />
+          </div>
+          <div>
+            <label for="comp2Input">Competidor / referente opcional #2 (URL)</label>
+            <input id="comp2Input" type="text" placeholder="Si lo dejas vacío, se sugiere automáticamente" />
+          </div>
+        </div>
+
+        <div id="progressBox" class="progress-box hidden"></div>
+        <div id="errorBox" class="error-box hidden"></div>
+      </form>
+
+      <div id="resultsSection" class="hidden">
+        <div class="panel">
+          <div class="score-header">
+            <div>
+              <div id="auditedMeta" style="font-size:13px;color:var(--muted);"></div>
+              <h2 id="auditedUrlTitle" style="margin:4px 0 8px;"></h2>
+              <p id="executiveSummary" style="margin:0;color:var(--muted);"></p>
+            </div>
+            <div style="text-align:right;">
+              <div class="kpi-label">GLOBAL WEB SCORE</div>
+              <div id="globalScore" class="score-num">--</div>
+            </div>
+          </div>
+
+          <div class="scale-box">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;">
+              <span><strong>Nivel actual:</strong> <span id="scoreTierLabel">Evaluando</span></span>
+              <span style="color:#86efac;"><strong id="scoreGoalText">Meta recomendada: 85+/100</strong></span>
+            </div>
+            <div class="scale-track">
+              <div id="scoreMarker" class="scale-marker" style="left: 50%;"></div>
+            </div>
+            <div class="scale-labels">
+              <span>Básico (0–49)</span>
+              <span>Intermedio (50–69)</span>
+              <span>Bueno (70–84)</span>
+              <span>Excelente (85–100)</span>
+            </div>
+          </div>
+
+          <div class="no-print" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="downloadMdBtn" type="button" class="secondary">Descargar reporte (.MD)</button>
+            <button id="printPdfBtn" type="button" class="secondary">Imprimir / Guardar PDF</button>
+            <button id="goToOpsBtn" type="button" class="secondary">Ver en Centro Operativo</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0;">3 Pilares Clave de Negocio: Búsqueda, Conversión e IA</h3>
+          <div id="pillarsGrid" class="pillars-grid"></div>
+          <h4 style="margin:20px 0 10px;">Escenarios de Consulta de Cliente (Búsqueda y Asistentes de IA)</h4>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Consulta típica de cliente</th>
+                  <th>Preparación</th>
+                  <th>Qué reforzar para ser recomendado</th>
+                </tr>
+              </thead>
+              <tbody id="queriesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0;">KPIs para Toma de Decisiones (Qué Significan y Cómo Mejorarlos)</h3>
+          <div id="kpiGrid" class="kpi-grid"></div>
+          <div id="decisionNotes" style="margin-top:14px;font-size:14px;color:var(--muted);"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0;">Gráfico Comparativo de Puntajes Frente a Toda la Competencia</h3>
+          <div id="compChart"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0;">Competencia Cercana: De lo Micro a lo Macro (y Qué Mejorar en Cada Nivel)</h3>
+          <div id="levelsGrid" class="levels-grid"></div>
+          <h4 style="margin:20px 0 10px;">Tabla Comparativa Frente a Toda la Competencia</h4>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sitio / Competidor</th>
+                  <th>Nivel</th>
+                  <th>Score</th>
+                  <th>Fortaleza Clave</th>
+                  <th>Brecha vs. Principal</th>
+                </tr>
+              </thead>
+              <tbody id="compTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0;">Gráfico y Diagnóstico por Dimensión (con Mejora en Cada Punto)</h3>
+          <div id="dimensionsGrid" class="dim-grid"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0;">Matriz de Prioridad y Plan de Acción</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mejora</th>
+                  <th>Cuadrante</th>
+                  <th>Impacto</th>
+                  <th>Esfuerzo</th>
+                  <th>Horizonte</th>
+                </tr>
+              </thead>
+              <tbody id="matrixBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cta-box no-print">
+          <div>
+            <span class="badge">PLAN DE IMPLEMENTACIÓN</span>
+            <h3 style="margin:8px 0 4px;">¿Quieres cerrar la brecha frente a tu competencia?</h3>
+            <p style="margin:0;color:var(--muted);font-size:14px;max-width:640px;">
+              Este diagnóstico ya quedó guardado en tu Centro Operativo para dar seguimiento comercial, notas y estado de cierre.
+            </p>
+          </div>
+          <button id="copySummaryBtn" type="button">Copiar resumen ejecutivo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: CENTRO OPERATIVO Y CONTROL COMERCIAL -->
+    <section id="viewOps" class="hidden">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;">
+          <div>
+            <h2 style="margin:0;">Centro Operativo de Auditorías y Seguimiento Comercial</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:14px;">
+              Control en vivo de sitios auditados, brecha frente a meta 85+, estado de seguimiento y re-apertura inmediata de reportes.
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="exportCsvBtn" type="button" class="secondary">Exportar Cartera (.CSV)</button>
+            <button id="newAuditFromOpsBtn" type="button">+ Nueva Auditoría</button>
+          </div>
+        </div>
+
+        <div id="opsSummaryGrid" class="ops-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px;">
+          <h3 style="margin:0;">Cartera de Sitios Auditados y Prospectos</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <select id="opsFilterStatus" style="width:auto;min-width:190px;">
+              <option value="ALL">Todos los estados</option>
+              <option value="Nuevo diagnóstico">Nuevo diagnóstico</option>
+              <option value="Reporte enviado">Reporte enviado</option>
+              <option value="Propuesta enviada">Propuesta enviada</option>
+              <option value="En cierre">En cierre</option>
+              <option value="Cliente cerrado">Cliente cerrado</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Sitio / Empresa</th>
+                <th>Sector Detectado</th>
+                <th>Score / Meta 85</th>
+                <th>Prioridad / Riesgo Clave</th>
+                <th>Estado Comercial</th>
+                <th>Nota Rápida</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="opsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script src="/app.js"></script>
