@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = "global_web_audit_pro_negocios_v2";
+  const STORAGE_KEY = "global_web_audit_pro_agencia_v3";
 
   const perfilSelect = document.getElementById("selectorPerfilAcceso");
   const subtituloPlataforma = document.getElementById("subtituloPlataforma");
@@ -16,6 +16,7 @@
   const seccionReporte = document.getElementById("seccionReporte");
   const seccionAgencia = document.getElementById("seccionAgencia");
 
+  const btnAnalizarWeb = document.getElementById("btnAnalizarWeb");
   const btnIrCanales = document.getElementById("btnIrCanales");
   const btnVolverDatos = document.getElementById("btnVolverDatos");
   const form = document.getElementById("diagnosticoForm");
@@ -26,15 +27,29 @@
   const reporteSubtituloEl = document.getElementById("reporteSubtitulo");
   const reporteFuenteBadgeEl = document.getElementById("reporteFuenteBadge");
   const resumenEjecutivoEl = document.getElementById("resumenEjecutivoTexto");
-  const listaAuditoriaWebEl = document.getElementById("listaAuditoriaWeb");
   const listaEnfoqueNegocioEl = document.getElementById("listaEnfoqueNegocio");
-  const listaPlan90El = document.getElementById("listaPlan90Dias");
+  const gridOnceDimEl = document.getElementById("gridOnceDimensiones");
+
+  const listaPlan30El = document.getElementById("listaPlan30");
+  const listaPlan60El = document.getElementById("listaPlan60");
+  const listaPlan90El = document.getElementById("listaPlan90");
+  const kpiDia30El = document.getElementById("kpiDia30");
+  const kpiDia60El = document.getElementById("kpiDia60");
+  const kpiDia90El = document.getElementById("kpiDia90");
+
+  const listaCompMicroEl = document.getElementById("listaCompMicro");
+  const listaCompMesoEl = document.getElementById("listaCompMeso");
+  const listaCompMacroEl = document.getElementById("listaCompMacro");
+  const listaInteligenciaEl = document.getElementById("listaInteligenciaComercial");
+  const listaAnunciosEl = document.getElementById("listaAnunciosAgencia");
+  const listaOutboundEl = document.getElementById("listaOutboundAgencia");
 
   const filtroTipoEl = document.getElementById("filtroTipoNegocio");
   const filtroBusquedaEl = document.getElementById("filtroBusqueda");
   const listaAgenciaEl = document.getElementById("listaRegistrosAgencia");
 
   let registros = cargarRegistros();
+  let ultimoRegistro = registros[0] || null;
 
   function cargarRegistros() {
     try {
@@ -62,8 +77,8 @@
     const modoAgencia = esAgencia();
     if (subtituloPlataforma) {
       subtituloPlataforma.textContent = modoAgencia
-        ? "Modo Agencia: gestión de clientes y herramientas de prospección"
-        : "Modo Cliente: diagnóstico enfocado exclusivamente en tu propio negocio";
+        ? "Modo Agencia: 11 dimensiones, competidores micro-macro, inteligencia, ads y outbound"
+        : "Modo Cliente: diagnóstico propio de tu negocio, 11 dimensiones y plan 30/60/90 días";
     }
     if (badgeModoActual) {
       badgeModoActual.textContent = modoAgencia ? "MODO AGENCIA" : "CUENTA CLIENTE";
@@ -76,6 +91,9 @@
     }
     if (!modoAgencia && seccionAgencia && seccionAgencia.style.display !== "none") {
       activarPestana("datos");
+    }
+    if (modoAgencia && ultimoRegistro) {
+      renderizarModuloAgencia(ultimoRegistro);
     }
   }
 
@@ -95,8 +113,11 @@
     if (tabReporte) tabReporte.classList.toggle("active", mostrarReporte);
     if (tabAgencia) tabAgencia.classList.toggle("active", mostrarAgencia);
 
+    if (mostrarAgencia && ultimoRegistro) {
+      renderizarModuloAgencia(ultimoRegistro);
+    }
     if (mostrarAgencia) {
-      renderizarAgencia();
+      renderizarListaClientesAgencia();
     }
   }
 
@@ -113,10 +134,11 @@
     return el && typeof el.value === "string" ? el.value.trim() : "";
   }
 
-  function setVal(id, val) {
+  function setValSiVacioOForzado(id, val, forzar = false) {
     const el = document.getElementById(id);
-    if (el && typeof val === "string") {
-      el.value = val;
+    if (!el || typeof val !== "string" || !val.trim()) return;
+    if (forzar || !el.value.trim()) {
+      el.value = val.trim();
     }
   }
 
@@ -144,51 +166,100 @@
     if (!ulEl) return;
     const list = Array.isArray(items) && items.length > 0
       ? items
-      : ["Sin puntos registrados para este apartado."];
+      : ["Sin elementos registrados en este bloque."];
     ulEl.innerHTML = list.map((txt) => `<li>${txt}</li>`).join("");
   }
 
+  function renderizarOnceDimensiones(dimensiones) {
+    if (!gridOnceDimEl) return;
+    const lista = Array.isArray(dimensiones) ? dimensiones : [];
+    gridOnceDimEl.innerHTML = lista
+      .map((d, idx) => {
+        const nombre = d.nombre || `Dimensión ${idx + 1}`;
+        const puntaje = d.puntaje || "N/A";
+        const hallazgo = d.hallazgo || "";
+        return `
+          <div class="dim-card">
+            <div class="dim-top">
+              <span class="dim-title">${idx + 1}. ${nombre}</span>
+              <span class="dim-score">${puntaje}</span>
+            </div>
+            <p>${hallazgo}</p>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
   function renderizarReporte(registro) {
+    ultimoRegistro = registro;
     const p = registro.payload || {};
     const r = registro.reporte || {};
 
     if (reporteSubtituloEl) {
-      reporteSubtituloEl.textContent = `${p.nombreNegocio || p.urlSitioWeb || "Tu negocio"} · ${p.tipoNegocio || "Negocio"}`;
+      reporteSubtituloEl.textContent = `${p.nombreNegocio || p.urlSitioWeb || "Negocio"} · ${p.tipoNegocio || ""} · ${p.ubicacionActual || ""}`;
     }
     if (reporteFuenteBadgeEl) {
-      reporteFuenteBadgeEl.textContent = r.fuenteAnalisis || "DIAGNÓSTICO PROPIO";
+      reporteFuenteBadgeEl.textContent = r.fuenteAnalisis || "GEMINI + WEB AUDIT";
     }
     if (resumenEjecutivoEl) {
-      resumenEjecutivoEl.textContent = r.resumenEjecutivo || "Diagnóstico completado.";
+      resumenEjecutivoEl.textContent = r.resumenEjecutivo || "Diagnóstico generado.";
     }
 
-    renderLista(listaAuditoriaWebEl, r.auditoriaWeb);
     renderLista(listaEnfoqueNegocioEl, r.enfoqueNegocio);
-    renderLista(listaPlan90El, r.plan90Dias);
+    renderizarOnceDimensiones(r.dimensiones11);
+
+    const plan = r.plan306090 || {};
+    renderLista(listaPlan30El, plan.dias30);
+    renderLista(listaPlan60El, plan.dias60);
+    renderLista(listaPlan90El, plan.dias90);
+
+    const kpis = r.kpisDecision || {};
+    if (kpiDia30El) kpiDia30El.textContent = kpis.kpi30 || "Validar indexación, velocidad y tasa de contacto base.";
+    if (kpiDia60El) kpiDia60El.textContent = kpis.kpi60 || "Medir costo por lead/venta y conversión de oferta principal.";
+    if (kpiDia90El) kpiDia90El.textContent = kpis.kpi90 || "Evaluar ROAS/margen neto para escalar, ajustar o pausar líneas.";
+
+    if (esAgencia()) {
+      renderizarModuloAgencia(registro);
+    }
 
     activarPestana("reporte");
   }
 
+  function renderizarModuloAgencia(registro) {
+    if (!registro || !esAgencia()) return;
+    const ag = (registro.reporte && registro.reporte.agencia) || {};
+    const comp = ag.competidoresEscalonados || {};
+
+    renderLista(listaCompMicroEl, comp.micro);
+    renderLista(listaCompMesoEl, comp.meso);
+    renderLista(listaCompMacroEl, comp.macro);
+    renderLista(listaInteligenciaEl, ag.inteligenciaComercial);
+    renderLista(listaAnunciosEl, ag.anuncios);
+    renderLista(listaOutboundEl, ag.outbound);
+  }
+
   function cargarEnFormulario(registro) {
     const p = registro.payload || {};
-    setVal("nombreNegocio", p.nombreNegocio || "");
-    setVal("tipoNegocio", p.tipoNegocio || "Tienda / Retail");
-    setVal("urlSitioWeb", p.urlSitioWeb || "");
-    setVal("ubicacionActual", p.ubicacionActual || "");
-    setVal("productoEstrella", p.productoEstrella || "");
-    setVal("objetivoPrioritario", p.objetivoPrioritario || "");
-    setVal("instagramUrl", p.instagramUrl || "");
-    setVal("facebookUrl", p.facebookUrl || "");
-    setVal("tiktokUrl", p.tiktokUrl || "");
-    setVal("linkedinUrl", p.linkedinUrl || "");
-    setVal("alcanceMercado", p.alcanceMercado || "");
-    setVal("senalesAgencia", p.senalesAgencia || "");
-    setVal("referenteAgencia", p.referenteAgencia || "");
+    setValSiVacioOForzado("urlSitioWeb", p.urlSitioWeb || "", true);
+    setValSiVacioOForzado("nombreNegocio", p.nombreNegocio || "", true);
+    setValSiVacioOForzado("tipoNegocio", p.tipoNegocio || "Tienda / Retail", true);
+    setValSiVacioOForzado("ubicacionActual", p.ubicacionActual || "", true);
+    setValSiVacioOForzado("productoEstrella", p.productoEstrella || "", true);
+    setValSiVacioOForzado("objetivoPrioritario", p.objetivoPrioritario || "", true);
+    setValSiVacioOForzado("instagramUrl", p.instagramUrl || "", true);
+    setValSiVacioOForzado("facebookUrl", p.facebookUrl || "", true);
+    setValSiVacioOForzado("tiktokUrl", p.tiktokUrl || "", true);
+    setValSiVacioOForzado("linkedinUrl", p.linkedinUrl || "", true);
+    setValSiVacioOForzado("alcanceMercado", p.alcanceMercado || "", true);
+    setValSiVacioOForzado("senalesAgencia", p.senalesAgencia || "", true);
+    setValSiVacioOForzado("enfoqueAnunciosAgencia", p.enfoqueAnunciosAgencia || "", true);
+    setValSiVacioOForzado("enfoqueOutboundAgencia", p.enfoqueOutboundAgencia || "", true);
 
     renderizarReporte(registro);
   }
 
-  function renderizarAgencia() {
+  function renderizarListaClientesAgencia() {
     if (!listaAgenciaEl || !esAgencia()) return;
 
     const tipoFiltro = filtroTipoEl ? filtroTipoEl.value : "";
@@ -208,7 +279,7 @@
 
     if (filtrados.length === 0) {
       listaAgenciaEl.innerHTML =
-        '<div class="client-item"><div><strong>No hay registros que coincidan</strong><span>Genera un diagnóstico para verlo aquí.</span></div></div>';
+        '<div class="client-item"><div><strong>No hay diagnósticos guardados con este filtro</strong><span>Genera un diagnóstico para poblar el historial de agencia.</span></div></div>';
       return;
     }
 
@@ -218,11 +289,11 @@
         return `
           <div class="client-item">
             <div>
-              <strong>${p.nombreNegocio || p.urlSitioWeb || "Negocio sin nombre"} — ${p.tipoNegocio || ""}</strong>
+              <strong>${p.nombreNegocio || p.urlSitioWeb || "Negocio"} — ${p.tipoNegocio || ""}</strong>
               <span>${p.urlSitioWeb || "Sin URL"} · ${p.ubicacionActual || "Sin ubicación"}</span>
             </div>
             <div class="client-actions">
-              <button type="button" class="btn-secondary" data-action="ver" data-id="${item.id}">Ver Diagnóstico</button>
+              <button type="button" class="btn-secondary" data-action="ver" data-id="${item.id}">Abrir Diagnóstico</button>
               <button type="button" class="btn-secondary" data-action="borrar" data-id="${item.id}">Eliminar</button>
             </div>
           </div>
@@ -245,17 +316,73 @@
       } else if (action === "borrar") {
         registros = registros.filter((r) => r.id !== id);
         guardarRegistros();
-        renderizarAgencia();
+        renderizarListaClientesAgencia();
       }
     });
   }
 
-  if (filtroTipoEl) filtroTipoEl.addEventListener("change", renderizarAgencia);
-  if (filtroBusquedaEl) filtroBusquedaEl.addEventListener("input", renderizarAgencia);
+  if (filtroTipoEl) filtroTipoEl.addEventListener("change", renderizarListaClientesAgencia);
+  if (filtroBusquedaEl) filtroBusquedaEl.addEventListener("input", renderizarListaClientesAgencia);
+
+  if (btnAnalizarWeb) {
+    btnAnalizarWeb.addEventListener("click", async function () {
+      const urlSitioWeb = getVal("urlSitioWeb");
+      if (!urlSitioWeb) {
+        if (estadoEl) {
+          estadoEl.className = "status-msg error";
+          estadoEl.textContent = "Primero ingresa una URL de sitio web para analizar y autollenar.";
+        }
+        return;
+      }
+
+      btnAnalizarWeb.disabled = true;
+      if (estadoEl) {
+        estadoEl.className = "status-msg";
+        estadoEl.textContent = "Analizando sitio web y completando campos automáticamente...";
+      }
+
+      try {
+        const resp = await fetch("/api/autollenar-web", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ urlSitioWeb })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.autollenado) {
+          throw new Error(data.error || "No se pudo analizar la web.");
+        }
+
+        const auto = data.autollenado;
+        setValSiVacioOForzado("nombreNegocio", auto.nombreNegocio || "", false);
+        setValSiVacioOForzado("tipoNegocio", auto.tipoNegocio || "", true);
+        setValSiVacioOForzado("ubicacionActual", auto.ubicacionActual || "", false);
+        setValSiVacioOForzado("productoEstrella", auto.productoEstrella || "", false);
+        setValSiVacioOForzado("objetivoPrioritario", auto.objetivoPrioritario || "", false);
+        setValSiVacioOForzado("alcanceMercado", auto.alcanceMercado || "", false);
+        setValSiVacioOForzado("instagramUrl", auto.instagramUrl || "", false);
+        setValSiVacioOForzado("facebookUrl", auto.facebookUrl || "", false);
+        setValSiVacioOForzado("tiktokUrl", auto.tiktokUrl || "", false);
+        setValSiVacioOForzado("linkedinUrl", auto.linkedinUrl || "", false);
+
+        if (estadoEl) {
+          estadoEl.className = "status-msg ok";
+          estadoEl.textContent = "Sitio analizado. Los campos del negocio se completaron automáticamente.";
+        }
+      } catch (err) {
+        if (estadoEl) {
+          estadoEl.className = "status-msg error";
+          estadoEl.textContent = `No se pudo autollenar: ${err && err.message ? err.message : "Error de red"}`;
+        }
+      } finally {
+        btnAnalizarWeb.disabled = false;
+      }
+    });
+  }
 
   function setCargando(cargando) {
     if (btnGenerar) btnGenerar.disabled = cargando;
     if (btnGenerarCanales) btnGenerarCanales.disabled = cargando;
+    if (btnAnalizarWeb) btnAnalizarWeb.disabled = cargando;
   }
 
   if (form) {
@@ -265,7 +392,7 @@
 
       if (estadoEl) {
         estadoEl.className = "status-msg";
-        estadoEl.textContent = "Analizando tu negocio y sitio web...";
+        estadoEl.textContent = "Ejecutando auditoría de 11 dimensiones, plan 30/60/90 y módulos estratégicos...";
       }
 
       try {
@@ -276,9 +403,9 @@
         const modoAgencia = esAgencia();
         const payload = {
           perfilAcceso: modoAgencia ? "agencia" : "cliente",
+          urlSitioWeb: getVal("urlSitioWeb"),
           nombreNegocio: getVal("nombreNegocio"),
           tipoNegocio: getVal("tipoNegocio"),
-          urlSitioWeb: getVal("urlSitioWeb"),
           ubicacionActual: getVal("ubicacionActual"),
           productoEstrella: getVal("productoEstrella"),
           objetivoPrioritario: getVal("objetivoPrioritario"),
@@ -289,7 +416,8 @@
           alcanceMercado: getVal("alcanceMercado"),
           captura,
           senalesAgencia: modoAgencia ? getVal("senalesAgencia") : "",
-          referenteAgencia: modoAgencia ? getVal("referenteAgencia") : ""
+          enfoqueAnunciosAgencia: modoAgencia ? getVal("enfoqueAnunciosAgencia") : "",
+          enfoqueOutboundAgencia: modoAgencia ? getVal("enfoqueOutboundAgencia") : ""
         };
 
         const resp = await fetch("/api/diagnostico-negocio", {
@@ -301,6 +429,20 @@
         const data = await resp.json();
         if (!resp.ok || !data.ok) {
           throw new Error(data.error || "No se pudo generar el diagnóstico.");
+        }
+
+        if (data.autollenado) {
+          const auto = data.autollenado;
+          setValSiVacioOForzado("nombreNegocio", auto.nombreNegocio || "", false);
+          setValSiVacioOForzado("ubicacionActual", auto.ubicacionActual || "", false);
+          setValSiVacioOForzado("productoEstrella", auto.productoEstrella || "", false);
+          setValSiVacioOForzado("instagramUrl", auto.instagramUrl || "", false);
+          setValSiVacioOForzado("facebookUrl", auto.facebookUrl || "", false);
+          setValSiVacioOForzado("tiktokUrl", auto.tiktokUrl || "", false);
+          setValSiVacioOForzado("linkedinUrl", auto.linkedinUrl || "", false);
+          payload.nombreNegocio = getVal("nombreNegocio") || payload.nombreNegocio;
+          payload.ubicacionActual = getVal("ubicacionActual") || payload.ubicacionActual;
+          payload.productoEstrella = getVal("productoEstrella") || payload.productoEstrella;
         }
 
         const nuevo = {
@@ -320,7 +462,7 @@
 
         if (estadoEl) {
           estadoEl.className = "status-msg ok";
-          estadoEl.textContent = "Diagnóstico listo.";
+          estadoEl.textContent = "Diagnóstico completo generado (11 dimensiones + plan 30/60/90 + KPIs).";
         }
 
         renderizarReporte(nuevo);

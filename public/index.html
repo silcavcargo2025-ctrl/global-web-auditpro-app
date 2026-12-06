@@ -3,21 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GLOBAL WEB AUDIT PRO</title>
+  <title>GLOBAL WEB AUDIT PRO — Agencia &amp; Marketing Digital</title>
   <style>
     :root {
-      --bg-base: #0c0e17;
-      --bg-glow-1: rgba(245, 158, 11, 0.14);
-      --bg-glow-2: rgba(99, 102, 241, 0.16);
-      --bg-glow-3: rgba(16, 185, 129, 0.09);
-      --panel: rgba(20, 24, 38, 0.88);
-      --panel-2: rgba(29, 35, 54, 0.86);
-      --border: rgba(255, 255, 255, 0.11);
-      --text: #f6f7fb;
-      --muted: #b2bbd0;
-      --accent: #ff7a45;
-      --accent-hover: #f2642c;
-      --warm-highlight: #fbbf24;
+      --bg-base: #120d1d;
+      --panel: rgba(24, 18, 38, 0.88);
+      --panel-2: rgba(36, 27, 56, 0.88);
+      --border: rgba(255, 214, 170, 0.16);
+      --text: #fff9f2;
+      --muted: #d7c7d8;
+      --accent: #ff6b4a;
+      --accent-hover: #f25432;
+      --gold: #ffbe3b;
+      --teal: #2dd4bf;
       --success: #22c58b;
     }
 
@@ -31,18 +29,32 @@
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(circle at 12% 10%, var(--bg-glow-1), transparent 38%),
-        radial-gradient(circle at 88% 14%, var(--bg-glow-2), transparent 42%),
-        radial-gradient(circle at 50% 95%, var(--bg-glow-3), transparent 45%);
+        radial-gradient(circle at 15% 12%, rgba(255, 107, 74, 0.24), transparent 38%),
+        radial-gradient(circle at 85% 18%, rgba(255, 190, 59, 0.2), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(139, 92, 246, 0.22), transparent 45%);
       background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
       padding: 24px;
       min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .agency-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.26;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='320' viewBox='0 0 480 320'%3E%3Cg fill='none' stroke='%23ffbe3b' stroke-width='1.2'%3E%3Cpath d='M0 60 H480 M0 160 H480 M0 260 H480' stroke-opacity='0.22'/%3E%3Cpath d='M120 0 V320 M240 0 V320 M360 0 V320' stroke-opacity='0.22'/%3E%3Ccircle cx='90' cy='85' r='26' stroke='%23ff6b4a'/%3E%3Cpath d='M90 111 L175 155 L270 110 L385 185' stroke='%23ffbe3b' stroke-width='2'/%3E%3Cpolygon points='165,180 285,180 255,220 195,220' stroke='%232dd4bf'/%3E%3Crect x='345' y='55' width='84' height='52' rx='8' stroke='%23ff6b4a'/%3E%3Cpath d='M362 92 L378 76 L392 86 L412 68' stroke='%23ffbe3b' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 480px 320px;
     }
 
     .container {
-      max-width: 1180px;
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
       margin: 0 auto;
     }
 
@@ -53,19 +65,19 @@
       flex-wrap: wrap;
       gap: 16px;
       background: var(--panel);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      margin-bottom: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
     }
 
     .brand-title {
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: 0.03em;
-      color: var(--text);
+      letter-spacing: 0.04em;
+      color: var(--gold);
     }
 
     .brand-sub {
@@ -95,7 +107,7 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .tab-btn {
@@ -107,28 +119,22 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--text);
-      border-color: rgba(255, 122, 69, 0.45);
     }
 
     .tab-btn.active {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #e04875);
       color: #fff;
-      border-color: var(--accent);
+      border-color: transparent;
     }
 
     .card {
       background: var(--panel);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 24px;
       margin-bottom: 20px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34);
     }
 
     .card-header {
@@ -141,7 +147,7 @@
 
     .card-header h1,
     .card-header h2 {
-      font-size: 1.4rem;
+      font-size: 1.42rem;
       font-weight: 700;
       margin-bottom: 4px;
     }
@@ -152,15 +158,33 @@
     }
 
     .badge {
-      background: rgba(251, 191, 36, 0.14);
-      color: #fde68a;
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(255, 190, 59, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(255, 190, 59, 0.4);
       padding: 6px 12px;
       border-radius: 8px;
       font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       white-space: nowrap;
+    }
+
+    .hero-url-box {
+      background: linear-gradient(135deg, rgba(255, 107, 74, 0.14), rgba(255, 190, 59, 0.08));
+      border: 1px solid rgba(255, 190, 59, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .url-row input {
+      flex: 1;
     }
 
     .grid-3 {
@@ -212,11 +236,11 @@
     .field input:focus,
     .field select:focus,
     .field textarea:focus {
-      border-color: var(--accent);
+      border-color: var(--gold);
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #e04875);
       color: #fff;
       border: none;
       border-radius: 9px;
@@ -224,6 +248,7 @@
       font-weight: 600;
       font-size: 0.92rem;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-primary:hover {
@@ -240,20 +265,21 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 9px 14px;
-      font-size: 0.85rem;
+      padding: 10px 15px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-secondary:hover {
-      border-color: var(--warm-highlight);
+      border-color: var(--gold);
     }
 
     .info-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--warm-highlight);
+      border-left: 3px solid var(--gold);
       border-radius: 10px;
       padding: 14px 16px;
       color: var(--muted);
@@ -272,18 +298,61 @@
     }
 
     .status-msg.error {
-      color: #ff7b89;
+      color: #ff8594;
     }
 
     .status-msg.ok {
       color: var(--success);
     }
 
-    .report-grid {
+    .dimensions-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-top: 16px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .dim-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .dim-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .dim-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .dim-score {
+      background: rgba(45, 212, 191, 0.14);
+      color: var(--teal);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .dim-card p {
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .horizon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 12px;
     }
 
     .report-box {
@@ -291,12 +360,13 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px;
+      margin-bottom: 16px;
     }
 
     .report-box h3 {
       font-size: 1rem;
       margin-bottom: 10px;
-      color: #fde68a;
+      color: var(--gold);
     }
 
     .report-box p {
@@ -312,7 +382,7 @@
     }
 
     .report-box li {
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
 
     .client-list {
@@ -349,21 +419,29 @@
       flex-wrap: wrap;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 980px) {
+      .dimensions-grid,
+      .horizon-grid,
       .grid-3,
       .grid-4,
-      .grid-2,
-      .report-grid {
+      .grid-2 {
         grid-template-columns: 1fr;
+      }
+
+      .url-row {
+        flex-direction: column;
+        align-items: stretch;
       }
     }
   </style>
 </head>
 <body>
+  <div class="agency-bg-layer" aria-hidden="true"></div>
+
   <div class="container">
     <header class="topbar">
       <div>
-        <div class="brand-title">GLOBAL WEB AUDIT PRO</div>
+        <div class="brand-title">GLOBAL WEB AUDIT PRO · DIGITAL GROWTH STUDIO</div>
         <div class="brand-sub" id="subtituloPlataforma">Plataforma de diagnóstico propio para el negocio</div>
       </div>
 
@@ -371,27 +449,44 @@
         <label for="selectorPerfilAcceso" style="font-size: 0.82rem; color: var(--muted);">Perfil de acceso:</label>
         <select id="selectorPerfilAcceso" name="selectorPerfilAcceso" class="rol-select">
           <option value="cliente" selected>Cuenta Cliente (Solo su negocio)</option>
-          <option value="agencia">Agencia / Operador (Gestión y Radar)</option>
+          <option value="agencia">Agencia / Operador (Inteligencia, Ads y Outbound)</option>
         </select>
       </div>
     </header>
 
     <nav class="nav-tabs" aria-label="Secciones de la plataforma">
-      <button type="button" id="tabDatosNegocio" class="tab-btn active">1. Mi Negocio</button>
+      <button type="button" id="tabDatosNegocio" class="tab-btn active">1. Mi Negocio &amp; Web</button>
       <button type="button" id="tabCanalesOperacion" class="tab-btn">2. Canales y Operación</button>
-      <button type="button" id="tabReporte" class="tab-btn">3. Mi Diagnóstico</button>
-      <button type="button" id="tabAgencia" class="tab-btn" style="display: none;">4. Panel Agencia</button>
+      <button type="button" id="tabReporte" class="tab-btn">3. Diagnóstico (11 Dim. &amp; 30/60/90)</button>
+      <button type="button" id="tabAgencia" class="tab-btn" style="display: none;">4. Centro Agencia (Competidores, Ads &amp; Outbound)</button>
     </nav>
 
     <form id="diagnosticoForm" novalidate>
-      <!-- PESTAÑA 1: MI NEGOCIO -->
+      <!-- PESTAÑA 1: MI NEGOCIO Y WEB -->
       <section class="card" id="seccionDatosNegocio">
         <div class="card-header">
           <div>
-            <h1>Datos de tu Negocio</h1>
-            <p>Indica qué tipo de negocio eres para evaluar métricas y recomendaciones acordes a tu operación.</p>
+            <h1>Diagnóstico Web y de Negocio</h1>
+            <p>Ingresa primero el sitio web para analizarlo y autollenar automáticamente los datos del negocio.</p>
           </div>
           <span class="badge" id="badgeModoActual">CUENTA CLIENTE</span>
+        </div>
+
+        <div class="hero-url-box">
+          <div class="field">
+            <label for="urlSitioWeb">Sitio web oficial a analizar (campo principal)</label>
+            <div class="url-row">
+              <input
+                type="text"
+                id="urlSitioWeb"
+                name="urlSitioWeb"
+                placeholder="https://www.supermaxi.com"
+                autocomplete="url"
+              />
+              <button type="button" id="btnAnalizarWeb" class="btn-secondary">Analizar y Autollenar</button>
+              <button type="submit" id="btnGenerarDiagnostico" class="btn-primary">Generar Diagnóstico</button>
+            </div>
+          </div>
         </div>
 
         <div class="grid-3">
@@ -401,7 +496,7 @@
               type="text"
               id="nombreNegocio"
               name="nombreNegocio"
-              placeholder="Ej. Supermaxi / Spa Armonía / Finca Andina"
+              placeholder="Se autollenará al analizar la web"
             />
           </div>
 
@@ -418,19 +513,6 @@
           </div>
 
           <div class="field">
-            <label for="urlSitioWeb">Sitio web oficial del negocio</label>
-            <input
-              type="text"
-              id="urlSitioWeb"
-              name="urlSitioWeb"
-              placeholder="https://www.supermaxi.com"
-              autocomplete="url"
-            />
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="field">
             <label for="ubicacionActual">Ubicación actual (Ciudad / Zona / País)</label>
             <input
               type="text"
@@ -439,7 +521,9 @@
               placeholder="Ej. Quito, Pichincha, Ecuador"
             />
           </div>
+        </div>
 
+        <div class="grid-2">
           <div class="field">
             <label for="productoEstrella">Producto o servicio principal</label>
             <input
@@ -456,22 +540,21 @@
               type="text"
               id="objetivoPrioritario"
               name="objetivoPrioritario"
-              placeholder="Ej. Mejorar conversión web, reservas o ventas directas"
+              placeholder="Ej. Aumentar conversión web, reservas o ventas directas"
             />
           </div>
         </div>
 
         <div class="info-box">
-          <strong>Privacidad de cuenta cliente:</strong> Esta vista analiza únicamente la información de tu propio negocio. No incluye comparativas ni espionaje de terceros ("vs").
+          <strong>Privacidad de cuenta cliente:</strong> Esta vista analiza únicamente la información de tu propio negocio. No muestra comparativas ni radar de terceros ("vs").
         </div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
           <button type="button" id="btnIrCanales" class="btn-secondary">Siguiente: Canales y Operación</button>
-          <button type="submit" id="btnGenerarDiagnostico" class="btn-primary">Generar Mi Diagnóstico</button>
         </div>
 
         <div id="estadoDiagnostico" class="status-msg" role="status" aria-live="polite">
-          Completa los datos de tu negocio y genera tu diagnóstico.
+          Ingresa una URL y haz clic en "Analizar y Autollenar" o "Generar Diagnóstico".
         </div>
       </section>
 
@@ -480,9 +563,9 @@
         <div class="card-header">
           <div>
             <h2>Canales Propios y Operación</h2>
-            <p>Registra tus canales oficiales y, si eres Agencia, configura el enfoque comercial y de mercado.</p>
+            <p>Revisa o completa tus canales oficiales y el alcance de atención del negocio.</p>
           </div>
-          <span class="badge">CANALES</span>
+          <span class="badge">CANALES PROPIOS</span>
         </div>
 
         <div class="grid-4">
@@ -519,94 +602,150 @@
           </div>
         </div>
 
-        <!-- SOLO VISIBLE EN PERFIL AGENCIA -->
+        <!-- CONTROLES EXCLUSIVOS DE AGENCIA -->
         <div id="bloqueSoloAgencia" style="display: none;">
           <div class="info-box">
-            <strong>Controles exclusivos de Agencia:</strong> Solo visibles cuando seleccionas el perfil de Agencia/Operador, nunca para el cliente final.
+            <strong>Parámetros de Agencia (uso interno):</strong> Configura señales comerciales, anuncios y enfoque outbound para este caso.
           </div>
-          <div class="grid-2">
+          <div class="grid-3">
             <div class="field">
-              <label for="senalesAgencia">Señales comerciales / Outbound (solo Agencia)</label>
-              <input type="text" id="senalesAgencia" name="senalesAgencia" placeholder="Ej. Expansión, búsqueda de aliados, campañas" />
+              <label for="senalesAgencia">Señales comerciales / Inteligencia</label>
+              <input type="text" id="senalesAgencia" name="senalesAgencia" placeholder="Ej. Expansión de sucursales, demanda B2B" />
             </div>
             <div class="field">
-              <label for="referenteAgencia">Referente de mercado para análisis interno (solo Agencia)</label>
-              <input type="text" id="referenteAgencia" name="referenteAgencia" placeholder="Uso interno de agencia" />
+              <label for="enfoqueAnunciosAgencia">Ángulo de Anuncios / Creatividades</label>
+              <input type="text" id="enfoqueAnunciosAgencia" name="enfoqueAnunciosAgencia" placeholder="Ej. Oferta local, prueba social, catálogo" />
+            </div>
+            <div class="field">
+              <label for="enfoqueOutboundAgencia">Estrategia Outbound</label>
+              <input type="text" id="enfoqueOutboundAgencia" name="enfoqueOutboundAgencia" placeholder="Ej. Aliados, mayoristas, empresas" />
             </div>
           </div>
         </div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <button type="button" id="btnVolverDatos" class="btn-secondary">Volver a Mi Negocio</button>
-          <button type="submit" id="btnGenerarDesdeCanales" class="btn-primary">Generar Mi Diagnóstico</button>
+          <button type="button" id="btnVolverDatos" class="btn-secondary">Volver a Mi Negocio &amp; Web</button>
+          <button type="submit" id="btnGenerarDesdeCanales" class="btn-primary">Generar Diagnóstico</button>
         </div>
       </section>
     </form>
 
-    <!-- PESTAÑA 3: MI DIAGNÓSTICO (SOLO REPORTE DEL PROPIO NEGOCIO) -->
+    <!-- PESTAÑA 3: DIAGNÓSTICO (11 DIMENSIONES + PLAN 30/60/90 + KPIs) -->
     <section class="card" id="seccionReporte" style="display: none;">
       <div class="card-header">
         <div>
-          <h2>Diagnóstico de tu Negocio</h2>
-          <p id="reporteSubtitulo">Resultados adaptados al tipo de negocio.</p>
+          <h2>Diagnóstico Integral — 11 Dimensiones y Plan 30 / 60 / 90</h2>
+          <p id="reporteSubtitulo">Resultados adaptados al negocio y su sitio web.</p>
         </div>
-        <span class="badge" id="reporteFuenteBadge">AUDITORÍA PROPIA</span>
+        <span class="badge" id="reporteFuenteBadge">GEMINI + WEB AUDIT</span>
       </div>
 
-      <div class="report-box" style="margin-bottom: 16px;">
-        <h3>Resumen Ejecutivo</h3>
+      <div class="report-box">
+        <h3>Resumen Ejecutivo y Enfoque por Tipo de Negocio</h3>
         <p id="resumenEjecutivoTexto"></p>
+        <ul id="listaEnfoqueNegocio"></ul>
       </div>
 
-      <div class="report-grid">
-        <div class="report-box">
-          <h3>Diagnóstico del Sitio Web y Canales Propios</h3>
-          <ul id="listaAuditoriaWeb"></ul>
-        </div>
+      <div class="report-box">
+        <h3>Desglose de las 11 Dimensiones</h3>
+        <div id="gridOnceDimensiones" class="dimensions-grid"></div>
+      </div>
 
-        <div class="report-box">
-          <h3>Oportunidades Según tu Tipo de Negocio</h3>
-          <ul id="listaEnfoqueNegocio"></ul>
+      <div class="report-box">
+        <h3>Plan de Acción 30 / 60 / 90 Días y KPIs de Decisión</h3>
+        <div class="horizon-grid">
+          <div class="dim-card">
+            <div class="dim-top">
+              <span class="dim-title">Hitos a 30 Días</span>
+              <span class="dim-score">Base y Quick Wins</span>
+            </div>
+            <ul id="listaPlan30"></ul>
+            <p style="margin-top: 8px; color: var(--muted);"><strong>KPI de decisión (Día 30):</strong> <span id="kpiDia30"></span></p>
+          </div>
+
+          <div class="dim-card">
+            <div class="dim-top">
+              <span class="dim-title">Hitos a 60 Días</span>
+              <span class="dim-score">Tracción y Conversión</span>
+            </div>
+            <ul id="listaPlan60"></ul>
+            <p style="margin-top: 8px; color: var(--muted);"><strong>KPI de decisión (Día 60):</strong> <span id="kpiDia60"></span></p>
+          </div>
+
+          <div class="dim-card">
+            <div class="dim-top">
+              <span class="dim-title">Hitos a 90 Días</span>
+              <span class="dim-score">Escalamiento</span>
+            </div>
+            <ul id="listaPlan90"></ul>
+            <p style="margin-top: 8px; color: var(--muted);"><strong>KPI de decisión (Día 90):</strong> <span id="kpiDia90"></span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: CENTRO AGENCIA (COMPETIDORES MICRO A MACRO + INTELIGENCIA + ADS + OUTBOUND) -->
+    <section class="card" id="seccionAgencia" style="display: none;">
+      <div class="card-header">
+        <div>
+          <h2>Centro Operativo de Agencia</h2>
+          <p>Análisis escalonado de competidores (micro a macro), inteligencia comercial, anuncios, outbound y clientes.</p>
+        </div>
+        <span class="badge">SOLO AGENCIA</span>
+      </div>
+
+      <div class="horizon-grid" style="margin-bottom: 16px;">
+        <div class="report-box" style="margin-bottom: 0;">
+          <h3>Competidores Micro (Local / Barrio)</h3>
+          <ul id="listaCompMicro"></ul>
+        </div>
+        <div class="report-box" style="margin-bottom: 0;">
+          <h3>Competidores Meso (Ciudad / Regional)</h3>
+          <ul id="listaCompMeso"></ul>
+        </div>
+        <div class="report-box" style="margin-bottom: 0;">
+          <h3>Competidores Macro (Líderes / Referentes)</h3>
+          <ul id="listaCompMacro"></ul>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="report-box" style="margin-bottom: 0;">
+          <h3>Inteligencia Comercial</h3>
+          <ul id="listaInteligenciaComercial"></ul>
+        </div>
+        <div class="report-box" style="margin-bottom: 0;">
+          <h3>Anuncios y Creatividades</h3>
+          <ul id="listaAnunciosAgencia"></ul>
+        </div>
+        <div class="report-box" style="margin-bottom: 0;">
+          <h3>Outbound y Prospección</h3>
+          <ul id="listaOutboundAgencia"></ul>
         </div>
       </div>
 
       <div class="report-box" style="margin-top: 16px;">
-        <h3>Plan de Acción (Próximos 90 Días)</h3>
-        <ul id="listaPlan90Dias"></ul>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 4: PANEL AGENCIA (SOLO PERFIL AGENCIA) -->
-    <section class="card" id="seccionAgencia" style="display: none;">
-      <div class="card-header">
-        <div>
-          <h2>Panel de Agencia — Clientes y Diagnósticos</h2>
-          <p>Administra los diagnósticos guardados por tipo de negocio y abre cualquiera para revisarlo.</p>
+        <h3>Clientes y Diagnósticos Guardados</h3>
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="field">
+            <label for="filtroTipoNegocio">Filtrar por tipo de negocio</label>
+            <select id="filtroTipoNegocio" name="filtroTipoNegocio">
+              <option value="" selected>Todos los tipos de negocio</option>
+              <option value="Tienda / Retail">Tienda / Retail</option>
+              <option value="Spa / Bienestar / Clínica">Spa / Bienestar / Clínica</option>
+              <option value="Productor / Agro / Manufactura">Productor / Agro / Manufactura</option>
+              <option value="Restaurante / Cafetería / Alimentos">Restaurante / Cafetería / Alimentos</option>
+              <option value="Logística / Carga / Courier">Logística / Carga / Courier</option>
+              <option value="Servicios Profesionales / B2B">Servicios Profesionales / B2B</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filtroBusqueda">Buscar por nombre o URL</label>
+            <input type="text" id="filtroBusqueda" name="filtroBusqueda" placeholder="Buscar cliente..." />
+          </div>
         </div>
-        <span class="badge">AGENCIA</span>
+        <div id="listaRegistrosAgencia" class="client-list"></div>
       </div>
-
-      <div class="grid-2">
-        <div class="field">
-          <label for="filtroTipoNegocio">Filtrar por tipo de negocio</label>
-          <select id="filtroTipoNegocio" name="filtroTipoNegocio">
-            <option value="" selected>Todos los tipos de negocio</option>
-            <option value="Tienda / Retail">Tienda / Retail</option>
-            <option value="Spa / Bienestar / Clínica">Spa / Bienestar / Clínica</option>
-            <option value="Productor / Agro / Manufactura">Productor / Agro / Manufactura</option>
-            <option value="Restaurante / Cafetería / Alimentos">Restaurante / Cafetería / Alimentos</option>
-            <option value="Logística / Carga / Courier">Logística / Carga / Courier</option>
-            <option value="Servicios Profesionales / B2B">Servicios Profesionales / B2B</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="filtroBusqueda">Buscar por nombre o URL</label>
-          <input type="text" id="filtroBusqueda" name="filtroBusqueda" placeholder="Buscar negocio..." />
-        </div>
-      </div>
-
-      <div id="listaRegistrosAgencia" class="client-list"></div>
     </section>
   </div>
 
