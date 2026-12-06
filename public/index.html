@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GLOBAL WEB AUDIT PRO — Diagnóstico Integral del Cliente</title>
+  <title>GLOBAL WEB AUDIT PRO</title>
   <style>
     :root {
       --bg: #070b14;
@@ -15,6 +15,7 @@
       --accent: #5b6cff;
       --accent-hover: #4859f5;
       --success: #19b87a;
+      --warn: #f0b429;
     }
 
     * {
@@ -32,8 +33,55 @@
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      margin-bottom: 22px;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
     }
 
     .card {
@@ -41,7 +89,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 24px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .card-header {
@@ -54,7 +102,7 @@
 
     .card-header h1,
     .card-header h2 {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
       margin-bottom: 4px;
     }
@@ -134,7 +182,7 @@
       align-items: center;
     }
 
-    .input-with-btn input {
+    .input-with-btn select {
       flex: 1;
     }
 
@@ -157,6 +205,21 @@
     .btn-primary:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
     }
 
     .info-box {
@@ -187,34 +250,74 @@
       color: var(--success);
     }
 
-    .result-grid {
+    .report-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 16px;
       margin-top: 16px;
     }
 
-    .result-box {
+    .report-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: 12px;
+      padding: 18px;
     }
 
-    .result-box h3 {
+    .report-box h3 {
       font-size: 1rem;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       color: #c5ceff;
     }
 
-    .result-box ul {
+    .report-box p {
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .report-box ul {
       padding-left: 18px;
       color: var(--text);
       font-size: 0.9rem;
     }
 
-    .result-box li {
-      margin-bottom: 6px;
+    .report-box li {
+      margin-bottom: 7px;
+    }
+
+    .client-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .client-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .client-item strong {
+      display: block;
+      font-size: 0.98rem;
+    }
+
+    .client-item span {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .client-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     pre {
@@ -223,7 +326,7 @@
       border-radius: 10px;
       padding: 14px;
       color: #dce6ff;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-word;
@@ -234,7 +337,7 @@
       .grid-3,
       .grid-4,
       .grid-2,
-      .result-grid {
+      .report-grid {
         grid-template-columns: 1fr;
       }
 
@@ -246,277 +349,354 @@
   </style>
 </head>
 <body>
-  <main class="container">
-    <section class="card" id="diagnosticoIntegralSection">
-      <div class="card-header">
-        <div>
-          <h1>Diagnóstico Integral del Cliente</h1>
-          <p>Configuración adaptada a tu tipo de cliente, giro, rol de interacción, georradar/expansión y necesidades reales.</p>
-        </div>
-        <span class="badge">FRONT CLIENTE</span>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <div class="brand-title">GLOBAL WEB AUDIT PRO</div>
+        <div class="brand-sub">Auditoría web real + inteligencia comercial y gestión de clientes</div>
       </div>
+      <nav class="nav-tabs" aria-label="Vistas de la aplicación">
+        <button type="button" id="tabCliente" class="tab-btn active">Front Cliente</button>
+        <button type="button" id="tabAgencia" class="tab-btn">Centro Operativo / Agencia</button>
+      </nav>
+    </header>
 
-      <form id="diagnosticoIntegralForm" novalidate>
-        <div class="grid-3">
-          <div class="field">
-            <label for="urlSitioWeb">URL del sitio web a auditar</label>
-            <input
-              type="text"
-              id="urlSitioWeb"
-              name="urlSitioWeb"
-              placeholder="www.silcavcargo.com"
-              autocomplete="url"
-            />
+    <!-- VISTA CLIENTE -->
+    <main id="vistaCliente">
+      <section class="card" id="diagnosticoIntegralSection">
+        <div class="card-header">
+          <div>
+            <h1>Diagnóstico Integral del Cliente</h1>
+            <p>Configuración adaptada a tu tipo de cliente, giro, rol de interacción, georradar/expansión y necesidades reales.</p>
           </div>
+          <span class="badge">FRONT CLIENTE</span>
+        </div>
 
-          <div class="field">
-            <label for="tipoCliente">Tipo de Cliente</label>
-            <select id="tipoCliente" name="tipoCliente">
-              <option value="PyME" selected>PyME</option>
-              <option value="Emprendimiento">Emprendimiento</option>
-              <option value="Corporativo">Corporativo</option>
-              <option value="Agencia / Consultor">Agencia / Consultor</option>
-            </select>
-          </div>
+        <form id="diagnosticoIntegralForm" novalidate>
+          <div class="grid-3">
+            <div class="field">
+              <label for="urlSitioWeb">URL del sitio web a auditar</label>
+              <input
+                type="text"
+                id="urlSitioWeb"
+                name="urlSitioWeb"
+                placeholder="www.silcavcargo.com"
+                autocomplete="url"
+              />
+            </div>
 
-          <div class="field">
-            <label for="giroSector">Giro / Sector del negocio</label>
-            <div class="input-with-btn">
-              <select id="giroSector" name="giroSector">
-                <option value="General / Automático" selected>General / Automático</option>
-                <option value="Logística y Comercio Exterior">Logística y Comercio Exterior</option>
-                <option value="Agroexportación y Alimentos">Agroexportación y Alimentos</option>
-                <option value="Retail / E-commerce">Retail / E-commerce</option>
-                <option value="Servicios Profesionales / B2B">Servicios Profesionales / B2B</option>
+            <div class="field">
+              <label for="tipoCliente">Tipo de Cliente</label>
+              <select id="tipoCliente" name="tipoCliente">
+                <option value="PyME" selected>PyME</option>
+                <option value="Emprendimiento">Emprendimiento</option>
+                <option value="Corporativo">Corporativo</option>
+                <option value="Agencia / Consultor">Agencia / Consultor</option>
               </select>
-              <button type="submit" id="btnGenerarDiagnostico" class="btn-primary">
-                Generar Diagnóstico
-              </button>
+            </div>
+
+            <div class="field">
+              <label for="giroSector">Giro / Sector del negocio</label>
+              <div class="input-with-btn">
+                <select id="giroSector" name="giroSector">
+                  <option value="General / Automático" selected>General / Automático</option>
+                  <option value="Logística y Comercio Exterior">Logística y Comercio Exterior</option>
+                  <option value="Agroexportación y Alimentos">Agroexportación y Alimentos</option>
+                  <option value="Retail / E-commerce">Retail / E-commerce</option>
+                  <option value="Servicios Profesionales / B2B">Servicios Profesionales / B2B</option>
+                </select>
+                <button type="submit" id="btnGenerarDiagnostico" class="btn-primary">
+                  Generar Diagnóstico
+                </button>
+              </div>
             </div>
           </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="lineaRolInteraccion">Línea / Rol de interacción</label>
+              <select id="lineaRolInteraccion" name="lineaRolInteraccion">
+                <option value="Agencia & Estrategia (crecimiento, web, ads, IA)" selected>
+                  Agencia &amp; Estrategia (crecimiento, web, ads, IA)
+                </option>
+                <option value="Operación Comercial y Ventas">Operación Comercial y Ventas</option>
+                <option value="Dirección General / Expansión">Dirección General / Expansión</option>
+                <option value="Cadena de Suministro y Compras">Cadena de Suministro y Compras</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="moduloImpoExpo">Módulo Importación / Exportación (opcional)</label>
+              <select id="moduloImpoExpo" name="moduloImpoExpo">
+                <option value="No aplica / Solo local (no quiero Impo/Expo)" selected>
+                  No aplica / Solo local (no quiero Impo/Expo)
+                </option>
+                <option value="Importación (insumos, carga, retail)">Importación (insumos, carga, retail)</option>
+                <option value="Exportación (productos, mercados externos)">Exportación (productos, mercados externos)</option>
+                <option value="Importación y Exportación (bidireccional)">Importación y Exportación (bidireccional)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="radarCompradores">Radar de Compradores / Vendedores y Señales</label>
+              <select id="radarCompradores" name="radarCompradores">
+                <option value="Automático según el giro" selected>Automático según el giro</option>
+                <option value="Activo (compradores, proveedores y señales)">Activo (compradores, proveedores y señales)</option>
+                <option value="Desactivado">Desactivado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <strong>¿Para qué sirve y cómo funciona el Radar de Compradores / Vendedores y Señales?</strong>
+            Ayuda a detectar oportunidades comerciales relevantes según el giro (compradores, proveedores, socios o momentos de cambio), asignarles prioridad, sugerir canal/mensaje y preparar agenda. No es un directorio cerrado ni garantiza cierres, sino una guía de prospección inteligente. Se examina por defecto en giros B2B/comercio/exportación y se puede activar o desactivar cuando quieras.
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="senalesSugeridas">Señales sugeridas según el giro (puedes elegir una o añadir propias)</label>
+              <select id="senalesSugeridas" name="senalesSugeridas">
+                <option value="Expansión a nuevo mercado o ciudad" selected>Expansión a nuevo mercado o ciudad</option>
+                <option value="Búsqueda de proveedores o aliados logísticos">Búsqueda de proveedores o aliados logísticos</option>
+                <option value="Lanzamiento de nueva línea o catálogo">Lanzamiento de nueva línea o catálogo</option>
+                <option value="Aumento de demanda o estacionalidad">Aumento de demanda o estacionalidad</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="senalesPersonalizadas">Señales personalizadas (separadas por coma)</label>
+              <input
+                type="text"
+                id="senalesPersonalizadas"
+                name="senalesPersonalizadas"
+                placeholder="Ej. Busca proveedor de frutas, Abre sucursal, Busca CBD"
+              />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="competidorUno">Competidor / referente opcional #1 (URL o nombre)</label>
+              <input
+                type="text"
+                id="competidorUno"
+                name="competidorUno"
+                placeholder="Opcional: se sugiere si lo dejas vacío"
+              />
+            </div>
+
+            <div class="field">
+              <label for="competidorDos">Competidor / referente opcional #2 (URL o nombre)</label>
+              <input
+                type="text"
+                id="competidorDos"
+                name="competidorDos"
+                placeholder="Opcional: se sugiere si lo dejas vacío"
+              />
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="field">
+              <label for="instagramUrl">Instagram (URL o @usuario)</label>
+              <input
+                type="text"
+                id="instagramUrl"
+                name="instagramUrl"
+                placeholder="https://instagram.com/marca"
+                autocomplete="url"
+              />
+            </div>
+
+            <div class="field">
+              <label for="facebookUrl">Facebook (URL o página)</label>
+              <input
+                type="text"
+                id="facebookUrl"
+                name="facebookUrl"
+                placeholder="https://facebook.com/marca"
+                autocomplete="url"
+              />
+            </div>
+
+            <div class="field">
+              <label for="tiktokUrl">TikTok (URL o @usuario)</label>
+              <input
+                type="text"
+                id="tiktokUrl"
+                name="tiktokUrl"
+                placeholder="https://tiktok.com/@marca"
+                autocomplete="url"
+              />
+            </div>
+
+            <div class="field">
+              <label for="linkedinUrl">LinkedIn (URL o empresa)</label>
+              <input
+                type="text"
+                id="linkedinUrl"
+                name="linkedinUrl"
+                placeholder="https://linkedin.com/company/marca"
+                autocomplete="url"
+              />
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="field">
+              <label for="ubicacionActual">Ubicación actual (Barrio, Sector, Ciudad, País)</label>
+              <input
+                type="text"
+                id="ubicacionActual"
+                name="ubicacionActual"
+                placeholder="Ej. Barrio La Kennedy, Norte, Quito, Pichincha"
+              />
+            </div>
+
+            <div class="field">
+              <label for="alcanceMercado">Alcance o mercado deseado</label>
+              <input
+                type="text"
+                id="alcanceMercado"
+                name="alcanceMercado"
+                placeholder="Ej. Solo el barrio / Quito / Exportación"
+              />
+            </div>
+
+            <div class="field">
+              <label for="productoEstrella">Producto estrella, precio y margen</label>
+              <input
+                type="text"
+                id="productoEstrella"
+                name="productoEstrella"
+                placeholder="Ej. Menú ejecutivo / Horno o fletes a impo"
+              />
+            </div>
+
+            <div class="field">
+              <label for="objetivoPrioritario">Objetivo prioritario (próximos 90 días)</label>
+              <input
+                type="text"
+                id="objetivoPrioritario"
+                name="objetivoPrioritario"
+                placeholder="Ej. Más ventas locales, traer equipo o hallar"
+              />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="capturaVisual">Importar visualización / captura de pantalla (opcional)</label>
+              <input
+                type="file"
+                id="capturaVisual"
+                name="capturaVisual"
+                accept="image/*"
+              />
+            </div>
+
+            <div class="info-box" style="margin-bottom: 0;">
+              <strong>Nota de relevancia:</strong> Si indicas que no importas/exportas o estás en otro país donde no aplica comercio exterior, el módulo Impo/Expo se adapta o se oculta automáticamente en tu reporte.
+            </div>
+          </div>
+
+          <div id="estadoDiagnostico" class="status-msg" role="status" aria-live="polite">
+            Listo para ejecutar la auditoría web y el Diagnóstico Integral con Gemini.
+          </div>
+        </form>
+      </section>
+
+      <!-- REPORTE LEGIBLE PARA EL CLIENTE (SIN JSON CRUDO) -->
+      <section class="card" id="reporteClienteSection" style="display: none;">
+        <div class="card-header">
+          <div>
+            <h2>Reporte Estratégico y Auditoría Web</h2>
+            <p id="reporteSubtitulo">Análisis ejecutivo generado para el cliente.</p>
+          </div>
+          <span class="badge" id="reporteFuenteBadge">GEMINI + WEB AUDIT</span>
         </div>
 
-        <div class="grid-3">
-          <div class="field">
-            <label for="lineaRolInteraccion">Línea / Rol de interacción</label>
-            <select id="lineaRolInteraccion" name="lineaRolInteraccion">
-              <option value="Agencia & Estrategia (crecimiento, web, ads, IA)" selected>
-                Agencia &amp; Estrategia (crecimiento, web, ads, IA)
-              </option>
-              <option value="Operación Comercial y Ventas">Operación Comercial y Ventas</option>
-              <option value="Dirección General / Expansión">Dirección General / Expansión</option>
-              <option value="Cadena de Suministro y Compras">Cadena de Suministro y Compras</option>
-            </select>
+        <div class="report-box" style="margin-bottom: 16px;">
+          <h3>Resumen Ejecutivo</h3>
+          <p id="resumenEjecutivoTexto"></p>
+        </div>
+
+        <div class="report-grid">
+          <div class="report-box">
+            <h3>Auditoría Técnica y de Contenido Web</h3>
+            <ul id="listaAuditoriaWeb"></ul>
           </div>
 
-          <div class="field">
-            <label for="moduloImpoExpo">Módulo Importación / Exportación (opcional)</label>
-            <select id="moduloImpoExpo" name="moduloImpoExpo">
-              <option value="No aplica / Solo local (no quiero Impo/Expo)" selected>
-                No aplica / Solo local (no quiero Impo/Expo)
-              </option>
-              <option value="Importación (insumos, carga, retail)">Importación (insumos, carga, retail)</option>
-              <option value="Exportación (productos, mercados externos)">Exportación (productos, mercados externos)</option>
-              <option value="Importación y Exportación (bidireccional)">Importación y Exportación (bidireccional)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="radarCompradores">Radar de Compradores / Vendedores y Señales</label>
-            <select id="radarCompradores" name="radarCompradores">
-              <option value="Automático según el giro" selected>Automático según el giro</option>
-              <option value="Activo (compradores, proveedores y señales)">Activo (compradores, proveedores y señales)</option>
-              <option value="Desactivado">Desactivado</option>
-            </select>
+          <div class="report-box">
+            <h3>Radar de Oportunidades, Señales y Canales</h3>
+            <ul id="listaRadarOportunidades"></ul>
           </div>
         </div>
 
-        <div class="info-box">
-          <strong>¿Para qué sirve y cómo funciona el Radar de Compradores / Vendedores y Señales?</strong>
-          Ayuda a detectar oportunidades comerciales relevantes según el giro (compradores, proveedores, socios o momentos de cambio), asignarles prioridad, sugerir canal/mensaje y preparar agenda. No es un directorio cerrado ni garantiza cierres, sino una guía de prospección inteligente. Se examina por defecto en giros B2B/comercio/exportación y se puede activar o desactivar cuando quieras.
+        <div class="report-grid" id="bloqueComercioExteriorGrid" style="margin-top: 16px;">
+          <div class="report-box" id="cajaComercioExterior">
+            <h3>Comercio Exterior / Expansión</h3>
+            <ul id="listaComercioExterior"></ul>
+          </div>
+
+          <div class="report-box">
+            <h3>Plan de Acción Prioritario (Próximos 90 Días)</h3>
+            <ul id="listaPlan90Dias"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VISTA AGENCIA / CENTRO OPERATIVO -->
+    <section id="vistaAgencia" style="display: none;">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Centro Operativo / Agencia — Clientes y Diagnósticos</h2>
+            <p>Revisa los diagnósticos generados, filtra por cliente o giro, reábrelos en el Front Cliente o inspecciona el detalle técnico.</p>
+          </div>
+          <span class="badge">VISTA AGENCIA</span>
         </div>
 
         <div class="grid-2">
           <div class="field">
-            <label for="senalesSugeridas">Señales sugeridas según el giro (puedes elegir una o añadir propias)</label>
-            <select id="senalesSugeridas" name="senalesSugeridas">
-              <option value="Expansión a nuevo mercado o ciudad" selected>Expansión a nuevo mercado o ciudad</option>
-              <option value="Búsqueda de proveedores o aliados logísticos">Búsqueda de proveedores o aliados logísticos</option>
-              <option value="Lanzamiento de nueva línea o catálogo">Lanzamiento de nueva línea o catálogo</option>
-              <option value="Aumento de demanda o estacionalidad">Aumento de demanda o estacionalidad</option>
+            <label for="filtroAgenciaTexto">Buscar cliente, URL o ubicación</label>
+            <input
+              type="text"
+              id="filtroAgenciaTexto"
+              name="filtroAgenciaTexto"
+              placeholder="Ej. silcavcargo, Quito, exportación..."
+            />
+          </div>
+
+          <div class="field">
+            <label for="filtroAgenciaGiro">Filtrar por giro / sector</label>
+            <select id="filtroAgenciaGiro" name="filtroAgenciaGiro">
+              <option value="" selected>Todos los giros</option>
+              <option value="General / Automático">General / Automático</option>
+              <option value="Logística y Comercio Exterior">Logística y Comercio Exterior</option>
+              <option value="Agroexportación y Alimentos">Agroexportación y Alimentos</option>
+              <option value="Retail / E-commerce">Retail / E-commerce</option>
+              <option value="Servicios Profesionales / B2B">Servicios Profesionales / B2B</option>
             </select>
           </div>
-
-          <div class="field">
-            <label for="senalesPersonalizadas">Señales personalizadas (separadas por coma)</label>
-            <input
-              type="text"
-              id="senalesPersonalizadas"
-              name="senalesPersonalizadas"
-              placeholder="Ej. Busca proveedor de frutas, Abre sucursal, Busca CBD"
-            />
-          </div>
         </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="competidorUno">Competidor / referente opcional #1 (URL o nombre)</label>
-            <input
-              type="text"
-              id="competidorUno"
-              name="competidorUno"
-              placeholder="Opcional: se sugiere si lo dejas vacío"
-            />
-          </div>
+        <div id="listaClientesAgencia" class="client-list"></div>
+      </div>
 
-          <div class="field">
-            <label for="competidorDos">Competidor / referente opcional #2 (URL o nombre)</label>
-            <input
-              type="text"
-              id="competidorDos"
-              name="competidorDos"
-              placeholder="Opcional: se sugiere si lo dejas vacío"
-            />
+      <div class="card" id="detalleTecnicoAgenciaCard" style="display: none;">
+        <div class="card-header">
+          <div>
+            <h2>Inspección Técnica (Solo Agencia)</h2>
+            <p id="detalleTecnicoSubtitulo">Datos estructurados de auditoría web y respuesta del modelo.</p>
           </div>
+          <button type="button" id="btnCerrarDetalleTecnico" class="btn-secondary">Ocultar detalle</button>
         </div>
-
-        <div class="grid-4">
-          <div class="field">
-            <label for="instagramUrl">Instagram (URL o @usuario)</label>
-            <input
-              type="text"
-              id="instagramUrl"
-              name="instagramUrl"
-              placeholder="https://instagram.com/marca"
-              autocomplete="url"
-            />
-          </div>
-
-          <div class="field">
-            <label for="facebookUrl">Facebook (URL o página)</label>
-            <input
-              type="text"
-              id="facebookUrl"
-              name="facebookUrl"
-              placeholder="https://facebook.com/marca"
-              autocomplete="url"
-            />
-          </div>
-
-          <div class="field">
-            <label for="tiktokUrl">TikTok (URL o @usuario)</label>
-            <input
-              type="text"
-              id="tiktokUrl"
-              name="tiktokUrl"
-              placeholder="https://tiktok.com/@marca"
-              autocomplete="url"
-            />
-          </div>
-
-          <div class="field">
-            <label for="linkedinUrl">LinkedIn (URL o empresa)</label>
-            <input
-              type="text"
-              id="linkedinUrl"
-              name="linkedinUrl"
-              placeholder="https://linkedin.com/company/marca"
-              autocomplete="url"
-            />
-          </div>
-        </div>
-
-        <div class="grid-4">
-          <div class="field">
-            <label for="ubicacionActual">Ubicación actual (Barrio, Sector, Ciudad, País)</label>
-            <input
-              type="text"
-              id="ubicacionActual"
-              name="ubicacionActual"
-              placeholder="Ej. Barrio La Kennedy, Norte, Quito, Pichincha"
-            />
-          </div>
-
-          <div class="field">
-            <label for="alcanceMercado">Alcance o mercado deseado</label>
-            <input
-              type="text"
-              id="alcanceMercado"
-              name="alcanceMercado"
-              placeholder="Ej. Solo el barrio / Quito / Exportación"
-            />
-          </div>
-
-          <div class="field">
-            <label for="productoEstrella">Producto estrella, precio y margen</label>
-            <input
-              type="text"
-              id="productoEstrella"
-              name="productoEstrella"
-              placeholder="Ej. Menú ejecutivo / Horno o fletes a impo"
-            />
-          </div>
-
-          <div class="field">
-            <label for="objetivoPrioritario">Objetivo prioritario (próximos 90 días)</label>
-            <input
-              type="text"
-              id="objetivoPrioritario"
-              name="objetivoPrioritario"
-              placeholder="Ej. Más ventas locales, traer equipo o hallar"
-            />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="capturaVisual">Importar visualización / captura de pantalla (opcional)</label>
-            <input
-              type="file"
-              id="capturaVisual"
-              name="capturaVisual"
-              accept="image/*"
-            />
-          </div>
-
-          <div class="info-box" style="margin-bottom: 0;">
-            <strong>Nota de relevancia:</strong> Si indicas que no importas/exportas o estás en otro país donde no aplica comercio exterior, el módulo Impo/Expo se adapta o se oculta automáticamente en tu reporte.
-          </div>
-        </div>
-
-        <div id="estadoDiagnostico" class="status-msg" role="status" aria-live="polite">
-          Listo para generar el Diagnóstico Integral del Cliente.
-        </div>
-      </form>
+        <pre id="salidaTecnicaAgencia"></pre>
+      </div>
     </section>
-
-    <section class="card" id="resultadoDiagnosticoIntegral" style="display: none;">
-      <div class="card-header">
-        <div>
-          <h2>Resultado — Diagnóstico Integral del Cliente</h2>
-          <p id="resumenCabeceraDiagnostico">Diagnóstico generado con los parámetros seleccionados.</p>
-        </div>
-        <span class="badge" id="badgeEstadoDiagnostico">ACTIVO</span>
-      </div>
-
-      <div class="result-grid">
-        <div class="result-box">
-          <h3>Perfil, Georradar y Comercio Exterior</h3>
-          <ul id="listaPerfilGeorradar"></ul>
-        </div>
-
-        <div class="result-box">
-          <h3>Señales, Competidores y Canales Sociales</h3>
-          <ul id="listaSenalesCanales"></ul>
-        </div>
-      </div>
-
-      <div class="result-box" style="margin-top: 16px;">
-        <h3>Diagnóstico Técnico y Plan de Acción (90 Días)</h3>
-        <pre id="salidaDiagnosticoDetallado"></pre>
-      </div>
-    </section>
-  </main>
+  </div>
 
   <script src="/app.js" defer></script>
 </body>
